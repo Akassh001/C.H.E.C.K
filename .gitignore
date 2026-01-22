@@ -1,0 +1,93 @@
+# Environment files (SECRETS - NEVER COMMIT)
+.env
+.env.local
+.env.*.local
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+logs/
+check_workers.log
+
+# Session files (Telegram, etc.)
+*.session
+*.session-journal
+
+# Large model files (exceed GitHub 100MB limit)
+onnx_models/*.onnx
+onnx_models/*.onnx.data
+onnx_models/clip_image.onnx
+onnx_models/decoder_model_merged.onnx
+onnx_models/encoder_model.onnx
+onnx_models/whisper_small.onnx
+
+# Large datasets
+datasets/
+
+# Large model files (safetensors exceed 100MB)
+models/ai_agent/model.safetensors
+models/fact_agent/model.safetensors
+models/threat_agent/model.safetensors
+models/**/*.safetensors
+
+# Large data files
+data/jigsaw_train.csv
+data/daigt_train.csv
+data/*.csv
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# Build outputs
+backend-js/dist/
+frontend/build/
+frontend/dist/
+
+# Coverage
+coverage/
+.nyc_output/
+
+# Cache files
+.cache/
+*.cache
+.eslintcache
+.parcel-cache/
+.next/
+.nuxt/

@@ -1,0 +1,62 @@
+{
+    "model": "NEXUS-9 (Quantized)",
+    "sensitivity": 0.8,
+    "confidence": 0.85,
+    "auto_ban": true,
+    "deep_scan": false,
+    "api_openai": "",
+    "api_telegram": "",
+    "blacklist": [
+        {
+            "IP Address": "192.168.1.105",
+            "Reason": "DDOS_ATTACK",
+            "Date Added": "2025-10-12"
+        },
+        {
+            "IP Address": "10.0.0.8",
+            "Reason": "BRUTE_FORCE",
+            "Date Added": "2025-10-15"
+        }
+    ],
+    "channels": [
+        "@worldnews",
+        "@The_firstpost",
+        "@thehackernews"
+    ],
+    "deception_nodes": [
+        {
+            "lat": 37.7749,
+            "lon": -122.4194,
+            "City": "San Francisco",
+            "Type": "Database Decoy",
+            "Status": "Active"
+        },
+        {
+            "lat": 40.7128,
+            "lon": -74.006,
+            "City": "New York",
+            "Type": "SSH Trap",
+            "Status": "Active"
+        },
+        {
+            "lat": 51.5074,
+            "lon": -0.1278,
+            "City": "London",
+            "Type": "RDP Sinkhole",
+            "Status": "Silent"
+        },
+        {
+            "lat": 35.6895,
+            "lon": 139.6917,
+            "City": "Tokyo",
+            "Type": "SCADA Emulation",
+            "Status": "Active"
+        }
+    ],
+    "active_agents": {
+        "prosecutor": true,
+        "judge": true,
+        "profiler": true,
+        "sentinel": false
+    }
+}

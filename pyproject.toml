@@ -1,0 +1,27 @@
+[tool.poetry]
+name = "project-check"
+version = "0.1.0"
+description = "C.H.E.C.K. malign detector"
+authors = ["Your Name <you@example.com>"]
+
+[tool.poetry.dependencies]
+python = "^3.11"
+fastapi = "^0.115.0"
+uvicorn = {extras = ["standard"], version = "^0.32.0"}
+pydantic = "^2.9.0"
+python-dotenv = "^1.0.1"
+streamlit = "^1.39.0"
+requests = "^2.32.0"
+pandas = "^2.2.0"
+telethon = "^1.42.0"
+feedparser = "^6.0.12"
+graphviz = "^0.20.1"
+torch = "^2.0.0"
+transformers = "^4.30.0"
+tweepy = "^4.14.0"
+praw = "^7.7.0"
+discord-py = "^2.3.0"
+
+[build-system]
+requires = ["poetry-core>=1.0.0"]
+build-backend = "poetry.core.masonry.api"
