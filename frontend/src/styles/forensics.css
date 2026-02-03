@@ -1,0 +1,598 @@
+/* ============================================================================
+   NEURAL NEXUS - FORENSICS PAGE STYLES
+   Using Pumpkin & Charcoal Theme to match the rest of the application
+   ============================================================================ */
+
+.forensics-page {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #1F1F1F 0%, #2D2D2D 50%, #1F1F1F 100%);
+  color: #e0e0e0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  overflow-x: hidden;
+  padding-top: 80px;
+  /* Account for fixed navbar */
+}
+
+.forensics-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 2rem 3rem;
+  background: rgba(45, 45, 45, 0.9);
+  border-bottom: 2px solid rgba(255, 107, 53, 0.3);
+  backdrop-filter: blur(10px);
+}
+
+.header-content {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.brain-icon {
+  width: 48px;
+  height: 48px;
+  color: #FF6B35;
+  filter: drop-shadow(0 0 10px rgba(255, 107, 53, 0.6));
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+@keyframes pulse-glow {
+
+  0%,
+  100% {
+    filter: drop-shadow(0 0 10px rgba(255, 107, 53, 0.6));
+  }
+
+  50% {
+    filter: drop-shadow(0 0 20px rgba(255, 107, 53, 0.8));
+  }
+}
+
+.forensics-header h1 {
+  font-size: 2.5rem;
+  font-weight: 900;
+  font-family: 'Orbitron', sans-serif;
+  color: #FFFFFF;
+  margin: 0;
+}
+
+.subtitle {
+  font-size: 0.9rem;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+.connection-status {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  border-radius: 50px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+.connection-status.online {
+  background: rgba(255, 107, 53, 0.15);
+  color: #FF6B35;
+  border: 2px solid rgba(255, 107, 53, 0.5);
+}
+
+.connection-status.disconnected {
+  background: rgba(231, 76, 60, 0.1);
+  color: #e74c3c;
+  border: 2px solid rgba(231, 76, 60, 0.5);
+}
+
+.status-pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+.connection-status.online .status-pulse {
+  background: #FF6B35;
+}
+
+.connection-status.disconnected .status-pulse {
+  background: #e74c3c;
+}
+
+@keyframes pulse {
+
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 0.5;
+    transform: scale(1.2);
+  }
+}
+
+.forensics-container {
+  display: grid;
+  grid-template-columns: 350px 1fr 250px;
+  gap: 2rem;
+  padding: 2rem 3rem;
+  max-width: 1800px;
+  margin: 0 auto;
+}
+
+/* Neural Nexus Panel */
+.neural-nexus-panel {
+  background: rgba(45, 45, 45, 0.9);
+  border: 1px solid rgba(255, 107, 53, 0.2);
+  border-radius: 20px;
+  padding: 2rem;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+}
+
+.nexus-canvas-container {
+  position: relative;
+  margin-bottom: 2rem;
+}
+
+.nexus-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.nexus-label {
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #FF6B35;
+  letter-spacing: 3px;
+  margin-top: 1rem;
+  text-transform: uppercase;
+}
+
+.stage-indicator {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  background: rgba(255, 107, 53, 0.1);
+  border-radius: 10px;
+  border: 1px solid rgba(255, 107, 53, 0.25);
+}
+
+.stage-indicator .icon {
+  color: #FF6B35;
+  flex-shrink: 0;
+}
+
+.stage-text {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #e0e0e0;
+}
+
+.processing-animation {
+  margin-top: 2rem;
+  display: flex;
+  justify-content: center;
+}
+
+.pulse-rings {
+  position: relative;
+  width: 60px;
+  height: 60px;
+}
+
+.ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border: 2px solid #FF6B35;
+  border-radius: 50%;
+  opacity: 0;
+  animation: ripple 2s infinite;
+}
+
+.ring:nth-child(2) {
+  animation-delay: 0.7s;
+}
+
+.ring:nth-child(3) {
+  animation-delay: 1.4s;
+}
+
+@keyframes ripple {
+  0% {
+    transform: scale(0.5);
+    opacity: 1;
+  }
+
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+/* Analysis Panel */
+.analysis-panel {
+  background: rgba(45, 45, 45, 0.9);
+  border: 1px solid rgba(255, 107, 53, 0.2);
+  border-radius: 20px;
+  padding: 2rem;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+}
+
+.input-section {
+  margin-bottom: 2rem;
+}
+
+.forensic-input {
+  width: 100%;
+  padding: 1.25rem;
+  background: rgba(0, 0, 0, 0.4);
+  border: 2px solid rgba(255, 107, 53, 0.3);
+  border-radius: 10px;
+  color: #e0e0e0;
+  font-size: 1rem;
+  font-family: 'Courier New', monospace;
+  resize: vertical;
+  transition: all 0.3s ease;
+}
+
+.forensic-input:focus {
+  outline: none;
+  border-color: #FF6B35;
+  box-shadow: 0 0 20px rgba(255, 107, 53, 0.3);
+}
+
+.analyze-button {
+  width: 100%;
+  margin-top: 1rem;
+  padding: 1rem 2rem;
+  background: linear-gradient(135deg, #FF6B35, #FF8C5A);
+  border: none;
+  border-radius: 10px;
+  color: #1F1F1F;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.analyze-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 30px rgba(255, 107, 53, 0.4);
+}
+
+.analyze-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Stylometric Profile */
+.stylometric-profile {
+  margin-bottom: 2rem;
+  padding: 1.5rem;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 107, 53, 0.3);
+  border-radius: 15px;
+}
+
+.profile-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.profile-header .icon {
+  color: #FF6B35;
+}
+
+.profile-header h3 {
+  margin: 0;
+  font-size: 1.25rem;
+  color: #e0e0e0;
+}
+
+.dna-hash {
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  background: rgba(255, 107, 53, 0.1);
+  border-left: 3px solid #FF6B35;
+  border-radius: 5px;
+}
+
+.dna-hash code {
+  font-family: 'Courier New', monospace;
+  color: #FF8C5A;
+  font-size: 1.1rem;
+  letter-spacing: 2px;
+}
+
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.profile-card {
+  padding: 1rem;
+  background: rgba(255, 107, 53, 0.08);
+  border: 1px solid rgba(255, 107, 53, 0.2);
+  border-radius: 10px;
+}
+
+.profile-card .label {
+  font-size: 0.75rem;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 0.5rem;
+}
+
+.profile-card .value {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #e0e0e0;
+  margin-bottom: 0.25rem;
+}
+
+.profile-card .value.highlight {
+  color: #FF6B35;
+}
+
+.profile-card .subtitle,
+.profile-card .confidence {
+  font-size: 0.85rem;
+  color: #aaa;
+}
+
+.complexity-radar h4 {
+  font-size: 1rem;
+  color: #e0e0e0;
+  margin-bottom: 1rem;
+}
+
+.metrics-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.metric-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.75rem;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 5px;
+}
+
+.metric-row .value {
+  color: #FF8C5A;
+  font-weight: 600;
+  font-family: 'Courier New', monospace;
+}
+
+/* Narrative Mapping */
+.narrative-mapping {
+  margin-bottom: 2rem;
+  padding: 1.5rem;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 107, 53, 0.3);
+  border-radius: 15px;
+}
+
+.mapping-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.mapping-header .icon {
+  color: #FF6B35;
+}
+
+.mapping-header h3 {
+  margin: 0;
+  font-size: 1.25rem;
+  color: #e0e0e0;
+}
+
+.threads-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.thread-card {
+  padding: 1rem;
+  background: rgba(255, 107, 53, 0.08);
+  border: 1px solid rgba(255, 107, 53, 0.2);
+  border-radius: 10px;
+  transition: all 0.3s ease;
+}
+
+.thread-card:hover {
+  background: rgba(255, 107, 53, 0.15);
+  transform: translateX(5px);
+  border-color: rgba(255, 107, 53, 0.4);
+}
+
+.thread-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.thread-topic {
+  font-weight: 600;
+  color: #e0e0e0;
+}
+
+.velocity {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.85rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 20px;
+  font-weight: 600;
+}
+
+.velocity-high {
+  background: rgba(231, 76, 60, 0.2);
+  color: #e74c3c;
+}
+
+.velocity-normal {
+  background: rgba(255, 107, 53, 0.2);
+  color: #FF8C5A;
+}
+
+.thread-stats {
+  display: flex;
+  gap: 1.5rem;
+}
+
+.thread-stats .stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.thread-stats .label {
+  font-size: 0.7rem;
+  color: #888;
+  text-transform: uppercase;
+}
+
+.thread-stats .value {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #e0e0e0;
+}
+
+/* Final Verdict */
+.final-verdict {
+  margin-top: 2rem;
+}
+
+.verdict-card {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1.5rem;
+  background: linear-gradient(135deg, rgba(231, 76, 60, 0.1), rgba(245, 158, 11, 0.1));
+  border: 2px solid rgba(231, 76, 60, 0.5);
+  border-radius: 15px;
+}
+
+.verdict-card .icon {
+  width: 48px;
+  height: 48px;
+  color: #e74c3c;
+  flex-shrink: 0;
+}
+
+.verdict-content {
+  flex: 1;
+}
+
+.verdict-label {
+  font-size: 0.75rem;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 0.5rem;
+}
+
+.verdict-value {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: #e74c3c;
+  margin-bottom: 0.25rem;
+}
+
+.verdict-score {
+  font-size: 1rem;
+  color: #aaa;
+}
+
+/* Activity Panel */
+.activity-panel {
+  background: rgba(45, 45, 45, 0.9);
+  border: 1px solid rgba(255, 107, 53, 0.2);
+  border-radius: 20px;
+  padding: 2rem;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.panel-header .icon {
+  color: #FF6B35;
+}
+
+.panel-header h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  color: #e0e0e0;
+}
+
+.activity-graph {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 200px;
+  padding: 1rem;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 10px;
+}
+
+.activity-bar {
+  flex: 1;
+  min-height: 5px;
+  border-radius: 2px;
+  transition: all 0.3s ease;
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+  .forensics-container {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .activity-panel,
+  .neural-nexus-panel {
+    max-width: 600px;
+    margin: 0 auto;
+  }
+}

@@ -387,7 +387,7 @@ const AnalysisPage = () => {
                   className="flex flex-col gap-4 h-full overflow-y-auto pr-2 custom-scrollbar"
                 >
                   {/* ANALYTICS GRID - Granular Cards */}
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-3 gap-4">
                     {/* 1. THREAT LEVEL */}
                     <MetricCard
                       label="THREAT LEVEL"
@@ -406,7 +406,25 @@ const AnalysisPage = () => {
                       subLabel="QUANTITATIVE RISK"
                     />
 
-                    {/* 3. CONFIDENCE */}
+                    {/* 3. LLM CONFIDENCE - NEW */}
+                    <MetricCard
+                      label="LLM DETECTED"
+                      value={((result.details?.llm_score || 0) * 100).toFixed(0)}
+                      color={result.details?.llm_score > 0.5 ? "#f59e0b" : "#10b981"}
+                      icon={Bot}
+                      subLabel={result.details?.llm_score > 0.5 ? "LIKELY AI-GENERATED" : "LIKELY HUMAN"}
+                    />
+
+                    {/* 4. MISINFORMATION RISK - NEW */}
+                    <MetricCard
+                      label="MISINFO RISK"
+                      value={((result.details?.misinfo_score || 0) * 100).toFixed(0)}
+                      color={result.details?.misinfo_score > 0.5 ? "#ef4444" : "#10b981"}
+                      icon={AlertTriangle}
+                      subLabel={result.details?.misinfo_score > 0.5 ? "SUSPICIOUS CONTENT" : "CREDIBLE"}
+                    />
+
+                    {/* 5. AI CONFIDENCE */}
                     <MetricCard
                       label="AI CONFIDENCE"
                       value={(100 - (result.details?.ai_score * 20)).toFixed(0)}
@@ -415,7 +433,7 @@ const AnalysisPage = () => {
                       subLabel="MODEL CERTAINTY"
                     />
 
-                    {/* 4. SENTIMENT */}
+                    {/* 6. SENTIMENT */}
                     <MetricCard
                       label="SENTIMENT"
                       value={(() => {
@@ -440,7 +458,8 @@ const AnalysisPage = () => {
                           threat: result.details?.threat_score || 0,
                           fact: result.details?.fact_score || 0,
                           ai: result.details?.ai_score || 0,
-                          toxic: result.details?.malign_score || result.risk_score || 0,
+                          llm: result.details?.llm_score || 0,
+                          misinfo: result.details?.misinfo_score || 0,
                           sentiment: (() => {
                             // Calculate sentiment 0-1 (1=Positive, 0=Negative)
                             const e = result.emotions || {};

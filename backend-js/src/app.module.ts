@@ -11,6 +11,9 @@ import { EntityService } from './services/detectors/entity.service';
 import { ProsecutorService } from './services/detectors/prosecutor.service';
 import { JudgeService } from './services/detectors/judge.service';
 import { ProfilerService } from './services/detectors/profiler.service';
+import { LLMDetectorService } from './services/detectors/llm-detector.service';
+import { MisinfoDetectorService } from './services/detectors/misinfo-detector.service';
+import { StylometryService } from './services/detectors/stylometry.service';
 import { ConfigService as AppConfigService } from './services/config.service';
 import { GraphService } from './services/graph.service';
 import { GraphController } from './controllers/graph.controller';
@@ -19,18 +22,29 @@ import { WorkerService } from './services/worker.service';
 import { ImageAnalysisService } from './services/image-analysis.service';
 import { AudioAnalysisService } from './services/audio-analysis.service';
 import { VideoAnalysisService } from './services/video-analysis.service';
+import { NetworkAnalyticsService } from './services/network-analytics.service';
 import { OracleModule } from './oracle/oracle.module';
 import { HazardModule } from './hazard/hazard.module';
 import { ScraperService } from './services/scraper.service';
+// Chronos Imports
+import { ChronosService } from './services/chronos.service';
+import { ChronosController } from './services/chronos.controller';
+
+import { NexusGateway } from './services/nexus.gateway';
 import * as dotenv from 'dotenv';
 import * as path from 'path';
 
-// Load environment variables from parent directory
-dotenv.config({ path: path.resolve(process.cwd(), '../.env') });
+// Load environment variables from backend-js directory
+dotenv.config({ path: path.resolve(process.cwd(), '.env') });
 
 @Module({
-  imports: [OracleModule],
-  controllers: [AppController, ChannelsController, GraphController],
+  imports: [OracleModule, HazardModule],
+  controllers: [
+    AppController,
+    ChannelsController,
+    GraphController,
+    ChronosController
+  ],
   providers: [
     // Supabase - Primary Database
     SupabaseService,
@@ -48,18 +62,25 @@ dotenv.config({ path: path.resolve(process.cwd(), '../.env') });
     ProsecutorService,
     JudgeService,
     ProfilerService,
+    LLMDetectorService,
+    MisinfoDetectorService,
+    StylometryService,
 
     // Media Analysis Services
     ImageAnalysisService,
     AudioAnalysisService,
     VideoAnalysisService,
 
+    // Advanced Features
+    NexusGateway,
+    ChronosService,
+    NetworkAnalyticsService,
+
     // Config
     AppConfigService,
     GraphService,
     WorkerService,
     ScraperService,
-    HazardModule,
   ],
 })
 export class AppModule { }

@@ -139,7 +139,9 @@ export class SupabaseService implements OnModuleInit {
         scores: {
           threat: details.threat_score || 0,
           fact: details.fact_score || 0,
-          ai: details.ai_score || 0
+          ai: details.ai_score || 0,
+          llm: details.llm_score || 0,
+          misinfo: details.misinfo_score || 0
         },
         emotions: scan.emotions
       };
@@ -297,87 +299,163 @@ export class SupabaseService implements OnModuleInit {
     }));
   }
 
-  async getEntityNetwork() {
-    // 1. Get recent high-risk scans with entities
+  async getEntityNetwork(options?: { minRisk?: number; limit?: number; includeMetrics?: boolean }) {
+    const minRisk = options?.minRisk || 0.5;
+    const limit = options?.limit || 100;
+    const includeMetrics = options?.includeMetrics !== false;
+
+    // 1. Get recent high-risk scans with entities and timestamps
     const { data: scans, error } = await this.supabase
       .from('scans')
-      .select('id, risk_score, entities, verdict, messages(channel, source_type)')
-      .gt('risk_score', 0.5) // Only relevant threats
-      .limit(50); // Performance limit
+      .select('id, risk_score, entities, verdict, created_at, messages(channel, source_type, timestamp)')
+      .gt('risk_score', minRisk)
+      .order('created_at', { ascending: false })
+      .limit(limit);
 
-    if (error || !scans) return { nodes: [], links: [] };
+    if (error || !scans) return { nodes: [], links: [], stats: null, communities: [] };
 
     const nodes = new Map<string, any>();
-    const links: any[] = [];
+    const linkMap = new Map<string, any>(); // Use map to track co-occurrence frequency
+    const entityTimestamps = new Map<string, Date[]>();
 
-    // Helper to add node
-    const addNode = (id: string, type: string, riskStr: string, val: number) => {
+    // Helper to add or update node
+    const addNode = (id: string, type: string, riskStr: string, val: number, timestamp?: Date) => {
       if (!nodes.has(id)) {
-        // Determine group/color based on type/risk
         let group = 1;
         if (type === 'THREAT') group = 3;
         else if (type === 'CHANNEL') group = 2;
 
-        nodes.set(id, { id, group, val, type, risk: riskStr });
+        nodes.set(id, {
+          id,
+          group,
+          val,
+          type,
+          risk: riskStr,
+          temporal: {
+            firstSeen: timestamp || new Date(),
+            lastSeen: timestamp || new Date(),
+            frequency: 1
+          }
+        });
+
+        if (timestamp) {
+          entityTimestamps.set(id, [timestamp]);
+        }
       } else {
-        // Update value (centrality)
         const node = nodes.get(id);
         node.val += 2;
+
+        if (timestamp) {
+          const timestamps = entityTimestamps.get(id) || [];
+          timestamps.push(timestamp);
+          entityTimestamps.set(id, timestamps);
+
+          node.temporal.lastSeen = timestamp;
+          node.temporal.frequency++;
+        }
       }
     };
 
+    // Helper to add or update link with weight
+    const addLink = (source: string, target: string, riskScore: number) => {
+      // Create consistent link key (alphabetically sorted to treat as undirected)
+      const linkKey = [source, target].sort().join('|');
+
+      if (!linkMap.has(linkKey)) {
+        linkMap.set(linkKey, {
+          source,
+          target,
+          weight: 1,
+          riskScore,
+          color: riskScore > 0.8 ? '#ef4444' : (riskScore > 0.6 ? '#fbbf24' : '#ffffff30')
+        });
+      } else {
+        const link = linkMap.get(linkKey);
+        link.weight++;
+        link.riskScore = Math.max(link.riskScore, riskScore);
+        // Update color based on highest risk
+        link.color = link.riskScore > 0.8 ? '#ef4444' : (link.riskScore > 0.6 ? '#fbbf24' : '#ffffff50');
+      }
+    };
+
+    // Process scans
     scans.forEach(scan => {
       const msg = scan.messages as any;
       const channel = msg?.channel || 'UNKNOWN_CHANNEL';
-      const entities = scan.entities as any; // JSONB
+      const timestamp = new Date(scan.created_at);
+      const entities = scan.entities as any;
 
       // Channel Node
-      addNode(channel, 'CHANNEL', 'low', 20);
+      addNode(channel, 'CHANNEL', 'low', 20, timestamp);
 
       // Extract Entities
-      const allEntities = [];
+      const allEntities: string[] = [];
 
-      // Access 'all' array from EntityExtractor output structure
       if (entities && Array.isArray(entities.all)) {
         entities.all.forEach((entity: string) => {
           allEntities.push(entity);
         });
-      }
-      // Fallback for older format or direct lists
-      else if (Array.isArray(entities)) {
+      } else if (Array.isArray(entities)) {
         entities.forEach(e => allEntities.push(e));
       }
 
       // Create Nodes for Entities & Links to Channel
       allEntities.forEach((entity: string) => {
-        // Skip common false positives if needed
         if (entity.length < 3) return;
 
-        addNode(entity, 'THREAT', scan.verdict, 10);
-
-        // Link Entity <-> Channel
-        links.push({
-          source: entity,
-          target: channel,
-          color: scan.risk_score > 0.8 ? '#ef4444' : '#fbbf24' // Red or Amber
-        });
+        addNode(entity, 'THREAT', scan.verdict, 10, timestamp);
+        addLink(entity, channel, scan.risk_score);
       });
 
-      // Link Entities to each other (co-occurrence)
+      // Link Entities to each other (co-occurrence) with weights
       for (let i = 0; i < allEntities.length; i++) {
         for (let j = i + 1; j < allEntities.length; j++) {
-          links.push({
-            source: allEntities[i],
-            target: allEntities[j],
-            color: '#ffffff30' // Faint connection
-          });
+          addLink(allEntities[i], allEntities[j], scan.risk_score * 0.8);
         }
       }
     });
 
+    // Calculate temporal trends
+    if (includeMetrics) {
+      nodes.forEach((node, id) => {
+        const timestamps = entityTimestamps.get(id) || [];
+        if (timestamps.length > 1) {
+          // Simple trend analysis: compare first half to second half
+          const midpoint = Math.floor(timestamps.length / 2);
+          const firstHalf = midpoint;
+          const secondHalf = timestamps.length - midpoint;
+
+          if (secondHalf > firstHalf * 1.2) {
+            node.temporal.trend = 'increasing';
+          } else if (firstHalf > secondHalf * 1.2) {
+            node.temporal.trend = 'decreasing';
+          } else {
+            node.temporal.trend = 'stable';
+          }
+        } else {
+          node.temporal.trend = 'stable';
+        }
+      });
+    }
+
+    const nodesArray = Array.from(nodes.values());
+    const linksArray = Array.from(linkMap.values());
+
+    // Calculate basic network stats
+    const stats = includeMetrics ? {
+      totalNodes: nodesArray.length,
+      totalLinks: linksArray.length,
+      threatNodes: nodesArray.filter(n => n.type === 'THREAT').length,
+      channelNodes: nodesArray.filter(n => n.type === 'CHANNEL').length,
+      averageDegree: (linksArray.length * 2 / nodesArray.length).toFixed(2),
+      strongLinks: linksArray.filter(l => l.weight > 2).length,
+    } : null;
+
     return {
-      nodes: Array.from(nodes.values()),
-      links
+      nodes: nodesArray,
+      links: linksArray,
+      stats,
+      communities: [] // Will be populated by controller using NetworkAnalyticsService
     };
   }
 

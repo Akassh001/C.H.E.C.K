@@ -4,3 +4,6 @@ export * from './entity.service';
 export * from './ONNXImageDetector';
 export * from './ONNXAudioDetector';
 export * from './ONNXVideoDetector';
+export * from './llm-detector.service';
+export * from './misinfo-detector.service';
+export * from './stylometry.service';

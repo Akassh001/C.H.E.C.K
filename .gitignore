@@ -1,8 +1,3 @@
-# Environment files (SECRETS - NEVER COMMIT)
-.env
-.env.local
-.env.*.local
-
 # Python
 .venv/
 venv/
@@ -91,3 +86,26 @@ coverage/
 .parcel-cache/
 .next/
 .nuxt/
+
+# ML Training outputs
+models/*/checkpoints/
+results_*/
+wandb/
+runs/
+*.pt
+*.pth
+*.bin
+
+# HuggingFace cache
+.huggingface/
+~/.cache/huggingface/
+
+# Training artifacts
+*.ckpt
+training_logs/
+tensorboard/
+
+# Jupyter/Colab
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+

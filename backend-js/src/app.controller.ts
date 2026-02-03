@@ -13,6 +13,7 @@ import { ImageAnalysisService } from './services/image-analysis.service';
 import { AudioAnalysisService } from './services/audio-analysis.service';
 import { VideoAnalysisService } from './services/video-analysis.service';
 import { ScraperService } from './services/scraper.service';
+import { NetworkAnalyticsService } from './services/network-analytics.service';
 
 @Controller()
 export class AppController {
@@ -29,6 +30,7 @@ export class AppController {
     private readonly audioAnalysisService: AudioAnalysisService,
     private readonly videoAnalysisService: VideoAnalysisService,
     private readonly scraperService: ScraperService,
+    private readonly networkAnalytics: NetworkAnalyticsService,
   ) { }
 
   // ==================== ROOT & HEALTH ====================
@@ -137,8 +139,217 @@ export class AppController {
   }
 
   @Get('/api/analytics/entity-network')
-  async getEntityNetwork() {
-    return this.supabase.getEntityNetwork();
+  async getEntityNetwork(
+    @Query('minRisk') minRisk: string,
+    @Query('limit') limit: string,
+    @Query('includeAnalytics') includeAnalytics: string,
+  ) {
+    const networkData = await this.supabase.getEntityNetwork({
+      minRisk: minRisk ? parseFloat(minRisk) : 0.5,
+      limit: limit ? parseInt(limit) : 100,
+      includeMetrics: includeAnalytics !== 'false'
+    });
+
+    // If analytics requested, compute advanced metrics
+    if (includeAnalytics !== 'false' && networkData.nodes.length > 0) {
+      try {
+        // Calculate centrality metrics
+        const degrees = this.networkAnalytics.calculateDegreeCentrality(networkData.nodes, networkData.links);
+        const pageRanks = this.networkAnalytics.calculatePageRank(networkData.nodes, networkData.links);
+        const communities = this.networkAnalytics.detectCommunities(networkData.nodes, networkData.links);
+
+        // Betweenness is expensive, only calculate for smaller networks
+        let betweenness: Map<string, number> | null = null;
+        if (networkData.nodes.length < 50) {
+          betweenness = this.networkAnalytics.calculateBetweennessCentrality(networkData.nodes, networkData.links);
+        }
+
+        // Add metrics to nodes
+        networkData.nodes = networkData.nodes.map(node => ({
+          ...node,
+          metrics: {
+            degree: degrees.get(node.id) || 0,
+            pageRank: pageRanks.get(node.id) || 0,
+            betweenness: betweenness?.get(node.id) || 0,
+            community: communities.get(node.id) || 0,
+            clustering: 0 // Placeholder
+          }
+        }));
+
+        // Get community information
+        const communityInfo = this.networkAnalytics.getCommunityInfo(
+          networkData.nodes,
+          networkData.links,
+          communities
+        );
+
+        // Calculate network statistics
+        const networkStats = this.networkAnalytics.calculateNetworkStats(
+          networkData.nodes,
+          networkData.links
+        );
+
+        return {
+          ...networkData,
+          communities: communityInfo,
+          networkStats
+        };
+      } catch (error) {
+        console.error('Error calculating network analytics:', error);
+        // Return basic data if analytics fail
+        return networkData;
+      }
+    }
+
+    return networkData;
+  }
+
+  @Get('/api/analytics/entity-search')
+  async searchEntity(@Query('query') query: string) {
+    if (!query) return { error: 'Query parameter required' };
+
+    const networkData = await this.supabase.getEntityNetwork({ limit: 200 });
+
+    // Filter nodes matching query
+    const matchingNodes = networkData.nodes.filter(node =>
+      node.id.toLowerCase().includes(query.toLowerCase())
+    );
+
+    // Get related nodes and links
+    const relatedNodeIds = new Set<string>();
+    matchingNodes.forEach(node => relatedNodeIds.add(node.id));
+
+    const relatedLinks = networkData.links.filter(link => {
+      const sourceId = typeof link.source === 'string' ? link.source : link.source.id;
+      const targetId = typeof link.target === 'string' ? link.target : link.target.id;
+
+      if (relatedNodeIds.has(sourceId) || relatedNodeIds.has(targetId)) {
+        relatedNodeIds.add(sourceId);
+        relatedNodeIds.add(targetId);
+        return true;
+      }
+      return false;
+    });
+
+    const relatedNodes = networkData.nodes.filter(node => relatedNodeIds.has(node.id));
+
+    return {
+      query,
+      matches: matchingNodes.length,
+      nodes: relatedNodes,
+      links: relatedLinks
+    };
+  }
+
+  @Get('/api/analytics/entity-details/:id')
+  async getEntityDetails(@Param('id') id: string) {
+    const networkData = await this.supabase.getEntityNetwork({ limit: 200 });
+
+    const node = networkData.nodes.find(n => n.id === id);
+    if (!node) {
+      return { error: 'Entity not found' };
+    }
+
+    // Find all connected nodes
+    const connections = networkData.links.filter(link => {
+      const sourceId = typeof link.source === 'string' ? link.source : link.source.id;
+      const targetId = typeof link.target === 'string' ? link.target : link.target.id;
+      return sourceId === id || targetId === id;
+    });
+
+    const connectedNodeIds = new Set<string>();
+    connections.forEach(link => {
+      const sourceId = typeof link.source === 'string' ? link.source : link.source.id;
+      const targetId = typeof link.target === 'string' ? link.target : link.target.id;
+
+      if (sourceId !== id) connectedNodeIds.add(sourceId);
+      if (targetId !== id) connectedNodeIds.add(targetId);
+    });
+
+    const connectedNodes = networkData.nodes.filter(n => connectedNodeIds.has(n.id));
+
+    return {
+      entity: node,
+      connections: {
+        count: connectedNodes.length,
+        nodes: connectedNodes.slice(0, 20), // Limit to top 20
+        strongestLinks: connections
+          .sort((a, b) => (b.weight || 1) - (a.weight || 1))
+          .slice(0, 10)
+      }
+    };
+  }
+
+  @Get('/api/analytics/entity-path')
+  async findEntityPath(@Query('from') from: string, @Query('to') to: string) {
+    if (!from || !to) {
+      return { error: 'Both "from" and "to" parameters required' };
+    }
+
+    const networkData = await this.supabase.getEntityNetwork({ limit: 200 });
+
+    const path = this.networkAnalytics.findShortestPath(
+      from,
+      to,
+      networkData.nodes,
+      networkData.links
+    );
+
+    if (path.length === 0) {
+      return {
+        from,
+        to,
+        found: false,
+        message: 'No path found between entities'
+      };
+    }
+
+    // Get the nodes and links in the path
+    const pathNodes = networkData.nodes.filter(n => path.includes(n.id));
+    const pathLinks = networkData.links.filter(link => {
+      const sourceId = typeof link.source === 'string' ? link.source : link.source.id;
+      const targetId = typeof link.target === 'string' ? link.target : link.target.id;
+
+      const sourceIdx = path.indexOf(sourceId);
+      const targetIdx = path.indexOf(targetId);
+
+      return sourceIdx !== -1 && targetIdx !== -1 && Math.abs(sourceIdx - targetIdx) === 1;
+    });
+
+    return {
+      from,
+      to,
+      found: true,
+      distance: path.length - 1,
+      path,
+      nodes: pathNodes,
+      links: pathLinks
+    };
+  }
+
+  @Get('/api/analytics/network-communities')
+  async getNetworkCommunities() {
+    const networkData = await this.supabase.getEntityNetwork({ limit: 200 });
+
+    if (networkData.nodes.length === 0) {
+      return { communities: [], message: 'No network data available' };
+    }
+
+    const communities = this.networkAnalytics.detectCommunities(
+      networkData.nodes,
+      networkData.links
+    );
+
+    const communityInfo = this.networkAnalytics.getCommunityInfo(
+      networkData.nodes,
+      networkData.links,
+      communities
+    );
+
+    return {
+      totalCommunities: communityInfo.length,
+      communities: communityInfo
+    };
   }
 
   @Get('/api/darkweb')

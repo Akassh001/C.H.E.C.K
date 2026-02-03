@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { LayoutDashboard, Microscope, Settings, LogOut, ShieldAlert, Globe } from 'lucide-react';
+import { LayoutDashboard, Microscope, Settings, LogOut, ShieldAlert, Globe, Brain } from 'lucide-react';
 
 // ============================================================================
 // TOP NAVBAR - C.H.E.C.K. COMMAND CENTER
@@ -140,7 +140,7 @@ const TopNavbar = () => {
       }}>
         <NavLink to="/dashboard" icon={LayoutDashboard} label="Command Center" />
         <NavLink to="/analysis" icon={Microscope} label="Analysis Lab" />
-        <NavLink to="/precog" icon={Globe} label="P.R.E.C.O.G." />
+        <NavLink to="/forensics" icon={Brain} label="Neural Nexus" />
         <NavLink to="/settings" icon={Settings} label="System Config" />
       </div>
 

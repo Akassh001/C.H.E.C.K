@@ -5,7 +5,7 @@ import { Mic, MicOff, Activity } from 'lucide-react';
 import { theme } from '../../theme';
 import 'regenerator-runtime/runtime';
 
-const ORACLE_ENDPOINT = 'http://localhost:3000/oracle';
+const ORACLE_ENDPOINT = 'http://localhost:3001/oracle';
 
 const OracleInterface = ({ onAction }) => {
   const [socket, setSocket] = useState(null);

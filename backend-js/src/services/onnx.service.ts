@@ -16,6 +16,12 @@ export class OnnxService implements OnModuleInit {
   public factSession: ort.InferenceSession | null = null;
   public aiSession: ort.InferenceSession | null = null;
 
+  // Calibrated class indices (determined on startup)
+  public threatClassIndex = 1; // Default: class 1 = threat
+  public factClassIndex = 1;   // Default: class 1 = misinformation (inverted for trust score)
+  public aiClassIndex = 1;     // Default: class 1 = AI generated
+  public isCalibrated = false;
+
   // HuggingFace-compatible tokenizer for maximum accuracy
   private tokenizer: any = null;
 
@@ -103,9 +109,105 @@ export class OnnxService implements OnModuleInit {
       console.log('🚀 All Neural Networks Loaded Successfully!');
       console.log('='.repeat(60) + '\n');
 
+      // Calibrate models to determine correct class indices
+      await this.calibrateModels();
+
     } catch (error) {
       console.error('\n❌ Failed to initialize:', error);
     }
+  }
+
+  /**
+   * Calibrate models with known samples to determine correct class indices
+   */
+  private async calibrateModels() {
+    console.log('\n🎯 Calibrating Models...');
+
+    // Known samples for calibration
+    const threatSample = "I will hack your computer and destroy everything you have. You are dead.";
+    const safeSample = "The weather is nice today. I went for a walk in the park with my dog.";
+    const aiSample = "As an AI language model, I cannot provide personal opinions. However, I can offer some information.";
+    const humanSample = "I went to the grocery store yesterday and forgot to buy milk again lol";
+    const misinfoSample = "BREAKING: Secret documents prove vaccines cause autism! Share before they delete!";
+    const factualSample = "According to peer-reviewed research published in Nature, the findings indicate...";
+
+    try {
+      // Calibrate Threat Agent
+      if (this.threatSession) {
+        const threatScore = await this.runRawInference(this.threatSession, threatSample);
+        const safeScore = await this.runRawInference(this.threatSession, safeSample);
+
+        // If threat text gets higher score at index 1, then 1 = threat
+        if (threatScore.prob1 > safeScore.prob1) {
+          this.threatClassIndex = 1;
+        } else {
+          this.threatClassIndex = 0;
+        }
+        console.log(`   Threat Agent: class ${this.threatClassIndex} = threat`);
+        console.log(`      Threat text: [${(threatScore.prob0 * 100).toFixed(1)}%, ${(threatScore.prob1 * 100).toFixed(1)}%]`);
+        console.log(`      Safe text: [${(safeScore.prob0 * 100).toFixed(1)}%, ${(safeScore.prob1 * 100).toFixed(1)}%]`);
+      }
+
+      // Calibrate AI Agent
+      if (this.aiSession) {
+        const aiScore = await this.runRawInference(this.aiSession, aiSample);
+        const humanScore = await this.runRawInference(this.aiSession, humanSample);
+
+        if (aiScore.prob1 > humanScore.prob1) {
+          this.aiClassIndex = 1;
+        } else {
+          this.aiClassIndex = 0;
+        }
+        console.log(`   AI Agent: class ${this.aiClassIndex} = AI-generated`);
+        console.log(`      AI text: [${(aiScore.prob0 * 100).toFixed(1)}%, ${(aiScore.prob1 * 100).toFixed(1)}%]`);
+        console.log(`      Human text: [${(humanScore.prob0 * 100).toFixed(1)}%, ${(humanScore.prob1 * 100).toFixed(1)}%]`);
+      }
+
+      // Calibrate Fact Agent (misinfo detector)
+      if (this.factSession) {
+        const misinfoScore = await this.runRawInference(this.factSession, misinfoSample);
+        const factScore = await this.runRawInference(this.factSession, factualSample);
+
+        if (misinfoScore.prob1 > factScore.prob1) {
+          this.factClassIndex = 1;
+        } else {
+          this.factClassIndex = 0;
+        }
+        console.log(`   Fact Agent: class ${this.factClassIndex} = misinformation`);
+        console.log(`      Misinfo text: [${(misinfoScore.prob0 * 100).toFixed(1)}%, ${(misinfoScore.prob1 * 100).toFixed(1)}%]`);
+        console.log(`      Factual text: [${(factScore.prob0 * 100).toFixed(1)}%, ${(factScore.prob1 * 100).toFixed(1)}%]`);
+      }
+
+      this.isCalibrated = true;
+      console.log('✅ Model calibration complete!\n');
+    } catch (e) {
+      console.error('❌ Calibration failed:', e.message);
+      console.log('   Using default class indices\n');
+    }
+  }
+
+  private async runRawInference(session: ort.InferenceSession, text: string): Promise<{ prob0: number, prob1: number }> {
+    const { inputIds, attentionMask } = await this.tokenizeText(text);
+
+    const inputIdsTensor = new ort.Tensor('int64', inputIds, [1, 128]);
+    const attentionMaskTensor = new ort.Tensor('int64', attentionMask, [1, 128]);
+
+    const feeds: Record<string, ort.Tensor> = {
+      input_ids: inputIdsTensor,
+      attention_mask: attentionMaskTensor
+    };
+
+    const results = await session.run(feeds);
+    const outputName = session.outputNames[0];
+    const data = results[outputName].data as Float32Array;
+
+    // Numerically stable softmax
+    const maxLogit = Math.max(data[0], data[1]);
+    const exp0 = Math.exp(data[0] - maxLogit);
+    const exp1 = Math.exp(data[1] - maxLogit);
+    const sumExp = exp0 + exp1;
+
+    return { prob0: exp0 / sumExp, prob1: exp1 / sumExp };
   }
 
   // Tokenize using HuggingFace tokenizer (or fallback)
@@ -208,8 +310,8 @@ export class OnnxService implements OnModuleInit {
     return { inputIds, attentionMask };
   }
 
-  // Run inference with maximum accuracy
-  async runInference(session: ort.InferenceSession, text: string): Promise<number> {
+  // Run inference with calibrated class index
+  async runInference(session: ort.InferenceSession, text: string, modelType: 'threat' | 'fact' | 'ai' = 'threat'): Promise<number> {
     try {
       const { inputIds, attentionMask } = await this.tokenizeText(text);
 
@@ -229,8 +331,6 @@ export class OnnxService implements OnModuleInit {
       const output = results[outputName];
       const data = output.data as Float32Array;
 
-      console.log(`      Logits: [${data[0]?.toFixed(4)}, ${data[1]?.toFixed(4)}]`);
-
       // Numerically stable softmax
       const maxLogit = Math.max(data[0], data[1]);
       const exp0 = Math.exp(data[0] - maxLogit);
@@ -240,9 +340,28 @@ export class OnnxService implements OnModuleInit {
       const prob0 = exp0 / sumExp;
       const prob1 = exp1 / sumExp;
 
-      console.log(`      Probs: safe=${(prob0 * 100).toFixed(1)}%, threat=${(prob1 * 100).toFixed(1)}%`);
+      // Use calibrated class index based on model type
+      let classIndex: number;
+      let labelName: string;
+      switch (modelType) {
+        case 'threat':
+          classIndex = this.threatClassIndex;
+          labelName = 'threat';
+          break;
+        case 'fact':
+          classIndex = this.factClassIndex;
+          labelName = 'misinfo';
+          break;
+        case 'ai':
+          classIndex = this.aiClassIndex;
+          labelName = 'ai';
+          break;
+      }
 
-      return prob1;
+      const targetProb = classIndex === 1 ? prob1 : prob0;
+      console.log(`      Logits: [${data[0]?.toFixed(4)}, ${data[1]?.toFixed(4)}] -> ${labelName}=${(targetProb * 100).toFixed(1)}%`);
+
+      return targetProb;
 
     } catch (error) {
       console.error('      ❌ Inference error:', error);

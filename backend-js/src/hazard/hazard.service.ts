@@ -2,9 +2,12 @@
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { pipeline, env } from '@xenova/transformers';
 
+import * as path from 'path';
+
 // Configure transformers to use local cache
-env.cacheDir = './models/xenova_cache';
-env.allowLocalModels = false; // Allow downloading from HF if not present, or set true if offline
+// We point to the 'models/custom' folder in the root of the backend-js project
+env.localModelPath = path.resolve(process.cwd(), 'models/custom');
+env.allowLocalModels = true;
 env.useBrowserCache = false;
 
 export interface HazardResult {
@@ -29,12 +32,16 @@ export class HazardService implements OnModuleInit {
   // KEYWORDS for Instant Heuristics (< 5ms)
   private readonly PANIC_WORDS = new Set([
     'urgent', 'withdraw', 'collapse', 'run', 'stolen', 'hacked',
-    'attack', 'doom', 'crisis', 'emergency', 'alert', 'fail'
+    'attack', 'doom', 'crisis', 'emergency', 'alert', 'fail',
+    'breach', 'exposed', 'leaked', 'infected', 'ransom', 'seized',
+    'terminate', 'suspension', 'immediate', 'danger', 'critical'
   ]);
 
   private readonly SCAM_WORDS = new Set([
     'click here', 'prize', 'winner', 'free', 'giveaway',
-    'password', 'verify', 'account suspended'
+    'password', 'verify', 'account suspended', 'limited time',
+    'claim now', 'exclusive offer', 'bank details', 'ssn',
+    'credit card', 'gift card', 'lottery', 'inheritance'
   ]);
 
   async onModuleInit() {
@@ -47,18 +54,30 @@ export class HazardService implements OnModuleInit {
     try {
       if (this.isModelLoading) return;
       this.isModelLoading = true;
-      this.logger.log('Loading Neural Engines (DistilBERT)...');
 
-      // Using a zero-shot classification pipeline or specific sentiment model
-      // 'Xenova/distilbert-base-uncased-finetuned-sst-2-english' is good for general negative/positive
-      // For more complex, we might want 'Xenova/bart-large-mnli' (Zero Shot) but it's heavy.
-      // Let's stick to a robust sentiment/toxicity detector approximation for now or use a dedicated one.
+      const fs = require('fs');
+      const modelPath = path.join(env.localModelPath, 'threat_agent');
 
-      this.classifier = await pipeline('text-classification', 'Xenova/distilbert-base-uncased-finetuned-sst-2-english');
+      // Check if local model exists
+      if (!fs.existsSync(modelPath) || !fs.existsSync(path.join(modelPath, 'config.json'))) {
+        this.logger.debug('Neural Engines not found. Operating in Heuristic-Only Mode.');
+        this.logger.debug('To enable Deep Scan: Train and place models in models/custom/threat_agent/');
+        return;
+      }
 
-      this.logger.log('Neural Engines Online. Deep Scan Ready.');
+      this.logger.log(`Loading Neural Engines from: ${env.localModelPath}`);
+
+      // Using custom trained 'threat_agent' model
+      this.classifier = await pipeline('text-classification', 'threat_agent', {
+        quantized: false, // Loading the raw ONNX model we prepared
+        local_files_only: true // Prevent fallback to HuggingFace download
+      });
+
+      this.logger.log('✓ Neural Engines Online. Threat Agent Loaded.');
     } catch (e) {
-      this.logger.error('Failed to load Neural Engines:', e);
+      this.logger.error('Failed to load Neural Engines:', e.message);
+      this.logger.warn('Continuing with Heuristic-Only Mode.');
+      this.classifier = null;
     } finally {
       this.isModelLoading = false;
     }
@@ -156,19 +175,35 @@ export class HazardService implements OnModuleInit {
 
       const result = output[0];
 
-      // Refine logic based on Sentiment
-      if (result && result.label === 'NEGATIVE' && result.score > 0.9) {
-        if (base.grade === 'SAFE') {
-          base.grade = 'SUSPICIOUS'; // Upgrade Warning
-          base.summary = 'Hidden negative sentiment detected by Neural Core.';
+      // Refine logic based on Model Output
+      // Custom Threat Model: LABEL_1 = Toxic/Threat, LABEL_0 = Safe
+      if (result) {
+        const isThreat = result.label === 'LABEL_1';
+        const score = result.score;
+        this.logger.debug(`Model Verdict: ${result.label} (${score})`);
 
-          // SAFETY CHECK: Only update confidence if score is a valid number
-          if (typeof result.score === 'number' && !isNaN(result.score)) {
-            base.confidence = result.score;
+        if (isThreat && score > 0.8) {
+          base.grade = 'CRITICAL';
+          base.summary = 'Neural Core detected high-confidence threat pattern.';
+          base.confidence = score;
+          base.psych_vector.fear = 90;
+          base.psych_vector.urgency = 90;
+          base.psych_vector.anger = 70;
+        } else if (isThreat && score > 0.5) {
+          base.grade = 'SUSPICIOUS';
+          base.summary = 'Neural Core detected potential threat signature.';
+          base.confidence = score;
+          base.psych_vector.fear += 40;
+          base.psych_vector.urgency += 30;
+        } else if (!isThreat && score > 0.9) {
+          // High confidence SAFE
+          if (base.grade !== 'SAFE') {
+            // Downgrade panic if model says it's super safe (e.g. false positive keywords)
+            base.grade = 'SAFE';
+            base.summary = 'Neural Core overrode initial heuristic alert (False Positive).';
+            base.confidence = score;
           }
         }
-        base.psych_vector.fear += 30;
-        base.psych_vector.anger += 20;
       }
 
       this.logger.log(`Final Assessment: Grade=${base.grade}, Conf=${base.confidence}`);

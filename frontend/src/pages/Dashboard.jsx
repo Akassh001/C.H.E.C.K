@@ -10,18 +10,19 @@ import {
 // Components
 import GlassCard from '../components/ui/GlassCard';
 import LiveLog from '../components/dashboard/LiveLog';
-import WorldMap2D from '../components/dashboard/WorldMap2D';
+
 import PredictiveHorizon from '../components/dashboard/PredictiveHorizon';
 import DarkWebMonitor from '../components/dashboard/DarkWebMonitor';
 import EntityNetworkGraph from '../components/dashboard/EntityNetworkGraph';
 import SourceBreakdownChart from '../components/dashboard/SourceBreakdownChart';
 
 import LiveTicker from '../components/dashboard/LiveTicker';
-import TrafficMesh from '../components/dashboard/TrafficMesh';
+
 
 import HyperCubeRiskNexus from '../components/dashboard/HyperCubeRiskNexus';
 import OracleInterface from '../components/voice/OracleInterface';
 import ClockWidget from '../components/dashboard/ClockWidget';
+
 
 // ============================================================================
 // HELPER: Safe hex color parsing
@@ -269,7 +270,6 @@ const Dashboard = () => {
         <MetricCard value={stats?.critical_threats} label="ACTIVE THREATS" icon={ShieldAlert} color={theme.accent.ember} type="threats" subtitle="CRITICAL SELECTIONS" />
       </div>
 
-      {/* ROW 2: CRITICAL SYSTEMS (Risk, Diagnostics, Alerts) */}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '24px' }}>
         <DarkWebMonitor />
       </div>

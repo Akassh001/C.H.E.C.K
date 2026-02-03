@@ -6,12 +6,13 @@ import Dashboard from './pages/Dashboard';
 import AnalysisPage from './pages/AnalysisPage';
 import SettingsPage from './pages/SettingsPage';
 import TrainingPage from './pages/TrainingPage';
+import ForensicsPage from './pages/ForensicsPage';
 import TopNavbar from './components/TopNavbar';
 import './index.css';
 
 import BootSequence from './components/BootSequence';
 import HolographicOverlay from './components/HolographicOverlay';
-import GlobalWarRoom from './components/precog/GlobalWarRoom';
+
 
 // Layout wrapper that includes TopNavbar
 const AppLayout = ({ children }) => (
@@ -48,6 +49,14 @@ function App() {
             }
           />
           <Route
+            path="/forensics"
+            element={
+              <AppLayout>
+                <ForensicsPage />
+              </AppLayout>
+            }
+          />
+          <Route
             path="/settings"
             element={
               <AppLayout>
@@ -63,7 +72,7 @@ function App() {
               </AppLayout>
             }
           />
-          <Route path="/precog" element={<GlobalWarRoom />} />
+
           <Route path="/" element={<Navigate to="/login" replace />} />
         </Routes>
       </Router>

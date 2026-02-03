@@ -3,6 +3,8 @@ import { OnnxService } from './onnx.service';
 import { ClassifierService } from './detectors/classifier.service';
 import { EmotionService } from './detectors/emotion.service';
 import { EntityService } from './detectors/entity.service';
+import { LLMDetectorService } from './detectors/llm-detector.service';
+import { MisinfoDetectorService } from './detectors/misinfo-detector.service';
 
 export interface AnalysisResult {
   text: string;
@@ -15,6 +17,8 @@ export interface AnalysisResult {
     threat_score: number;
     fact_score: number;
     ai_score: number;
+    llm_score: number;      // LLM-generated content probability
+    misinfo_score: number;  // Misinformation probability
     malign_score: number;
   };
   emotions: Record<string, number>;
@@ -38,6 +42,8 @@ export class ThreatService {
     private readonly classifierService: ClassifierService,
     private readonly emotionService: EmotionService,
     private readonly entityService: EntityService,
+    private readonly llmDetector: LLMDetectorService,
+    private readonly misinfoDetector: MisinfoDetectorService,
   ) { }
 
   async analyze(text: string): Promise<AnalysisResult> {
@@ -66,32 +72,35 @@ export class ThreatService {
     let modelUsed = 'Heuristic-Fallback';
 
     if (hasModels) {
-      console.log('\n🧠 RUNNING ONNX INFERENCE...');
+      console.log('\\n🧠 RUNNING ONNX INFERENCE...');
       modelUsed = 'ONNX-Neural-Ensemble-V1';
 
       try {
-        // Threat Detection
+        // Threat Detection (using calibrated class index)
         console.log('   [1/3] Threat Agent...');
         threatScore = await this.onnxService.runInference(
           this.onnxService.threatSession!,
-          text
+          text,
+          'threat'
         );
         console.log(`         Result: ${(threatScore * 100).toFixed(2)}%`);
 
-        // Fact Checking
+        // Fact Checking (misinfo detection, inverted for trust score)
         console.log('   [2/3] Fact Agent...');
         const misinfoScore = await this.onnxService.runInference(
           this.onnxService.factSession!,
-          text
+          text,
+          'fact'
         );
         factScore = 1 - misinfoScore; // Invert: low misinfo = high trust
         console.log(`         Misinfo: ${(misinfoScore * 100).toFixed(2)}% → Trust: ${(factScore * 100).toFixed(2)}%`);
 
-        // AI Detection
+        // AI Detection (using calibrated class index)
         console.log('   [3/3] AI Agent...');
         aiScore = await this.onnxService.runInference(
           this.onnxService.aiSession!,
-          text
+          text,
+          'ai'
         );
         console.log(`         Result: ${(aiScore * 100).toFixed(2)}%`);
 
@@ -143,10 +152,19 @@ export class ThreatService {
     const entities = this.entityService.extract(text);
     const topics = this.classifierService.getRelatedTopics(text);
 
+    // Run NEW detectors (LLM & Misinformation)
+    console.log('\n🤖 RUNNING NEW DETECTORS...');
+    const llmResult = await this.llmDetector.detect(text);
+    const misinfoResult = await this.misinfoDetector.detect(text);
+    console.log(`   LLM Score:     ${(llmResult.score * 100).toFixed(2)}% (${llmResult.label})`);
+    console.log(`   Misinfo Score: ${(misinfoResult.score * 100).toFixed(2)}% (${misinfoResult.label})`);
+
     console.log('\n📈 FINAL RESULTS:');
     console.log(`   Threat Score: ${(threatScore * 100).toFixed(2)}%`);
     console.log(`   Fact Score:   ${(factScore * 100).toFixed(2)}%`);
     console.log(`   AI Score:     ${(aiScore * 100).toFixed(2)}%`);
+    console.log(`   LLM Score:    ${(llmResult.score * 100).toFixed(2)}%`);
+    console.log(`   Misinfo:      ${(misinfoResult.score * 100).toFixed(2)}%`);
     console.log(`   Risk Score:   ${(riskScore * 100).toFixed(2)}%`);
     console.log(`   Verdict:      ${verdict}`);
     console.log(`   Category:     ${category}`);
@@ -164,6 +182,8 @@ export class ThreatService {
         threat_score: Math.round(threatScore * 100) / 100,
         fact_score: Math.round(factScore * 100) / 100,
         ai_score: Math.round(aiScore * 100) / 100,
+        llm_score: Math.round(llmResult.score * 100) / 100,
+        misinfo_score: Math.round(misinfoResult.score * 100) / 100,
         malign_score: Math.round(threatScore * 100)
       },
       emotions,
@@ -177,7 +197,9 @@ export class ThreatService {
       debug: {
         models_loaded: { threat: threatLoaded, fact: factLoaded, ai: aiLoaded },
         vocab_size: vocabSize,
-        model_used: modelUsed
+        model_used: modelUsed,
+        llm_method: llmResult.method,
+        misinfo_categories: misinfoResult.categories
       }
     };
   }

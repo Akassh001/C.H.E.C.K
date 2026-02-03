@@ -218,11 +218,27 @@ const LiveLog = ({ logs }) => {
                     </div>
                   </div>
 
-                  {/* AI Score */}
+                  {/* AI Score (General) */}
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '30px' }}>
                     <div style={{ fontSize: '0.5rem', color: theme.text.ghost, marginBottom: '2px' }}>AI</div>
                     <div style={{ width: '100%', height: '3px', background: '#333', borderRadius: '1px' }}>
                       <div style={{ width: `${(log.scores?.ai || 0) * 100}%`, height: '100%', background: '#10b981', borderRadius: '1px' }} />
+                    </div>
+                  </div>
+
+                  {/* LLM Score (Specific) */}
+                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '30px' }}>
+                    <div style={{ fontSize: '0.5rem', color: theme.text.ghost, marginBottom: '2px' }}>LLM</div>
+                    <div style={{ width: '100%', height: '3px', background: '#333', borderRadius: '1px' }}>
+                      <div style={{ width: `${(log.scores?.llm || 0) * 100}%`, height: '100%', background: '#d946ef', borderRadius: '1px' }} />
+                    </div>
+                  </div>
+
+                  {/* Misinfo Score */}
+                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '30px' }}>
+                    <div style={{ fontSize: '0.5rem', color: theme.text.ghost, marginBottom: '2px' }}>FAKE</div>
+                    <div style={{ width: '100%', height: '3px', background: '#333', borderRadius: '1px' }}>
+                      <div style={{ width: `${(log.scores?.misinfo || 0) * 100}%`, height: '100%', background: '#f97316', borderRadius: '1px' }} />
                     </div>
                   </div>
 

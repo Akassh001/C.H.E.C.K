@@ -10,10 +10,11 @@ export const HoloRadarChart = ({ data, color = '#00F5D4' }) => {
   // Expected data: { threat: 0.8, fact: 0.2, ai: 0.5, toxic: 0.1, sentiment: 0.6 }
   const metrics = [
     { key: 'threat', label: 'THREAT', angle: 0 },
-    { key: 'fact', label: 'FACT', angle: 72 },
-    { key: 'ai', label: 'SYNTHETIC', angle: 144 },
-    { key: 'toxic', label: 'TOXICITY', angle: 216 },
-    { key: 'sentiment', label: 'SENTIMENT', angle: 288 },
+    { key: 'fact', label: 'FACT', angle: 60 },
+    { key: 'ai', label: 'AI', angle: 120 },
+    { key: 'llm', label: 'LLM', angle: 180 },
+    { key: 'misinfo', label: 'FAKE', angle: 240 },
+    { key: 'sentiment', label: 'SENTIMENT', angle: 300 },
   ];
 
   const size = 200;

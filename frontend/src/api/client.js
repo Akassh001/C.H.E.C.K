@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const client = axios.create({
-  baseURL: 'http://localhost:8000/api', // Updated to NestJS Port
+  baseURL: 'http://localhost:8000/api', // Backend running on port 8000
   headers: {
     'Content-Type': 'application/json',
   },
