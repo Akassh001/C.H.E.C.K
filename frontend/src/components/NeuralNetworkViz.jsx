@@ -1,6 +1,7 @@
 import React, { useMemo, useRef, useEffect } from 'react';
 import ForceGraph3D from 'react-force-graph-3d';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass';
+import { theme } from '../theme';
 
 const NeuralNetworkViz = ({ active = true, riskScore = 0 }) => {
   const fgRef = useRef();
@@ -20,7 +21,7 @@ const NeuralNetworkViz = ({ active = true, riskScore = 0 }) => {
           id,
           group: l,
           val: l === 0 || l === layers - 1 ? 2 : 1, // Input/Output larger
-          color: l === 0 ? '#06b6d4' : l === layers - 1 ? (riskScore > 0.5 ? '#ef4444' : '#10b981') : '#8b5cf6'
+          color: l === 0 ? theme.accent.teal : l === layers - 1 ? (riskScore > 0.5 ? theme.accent.ember : theme.accent.success) : theme.accent.mimosa
         });
       }
     }
@@ -49,8 +50,8 @@ const NeuralNetworkViz = ({ active = true, riskScore = 0 }) => {
   useEffect(() => {
     if (fgRef.current) {
       const bloomPass = new UnrealBloomPass();
-      bloomPass.strength = 2.0;
-      bloomPass.radius = 0.5;
+      bloomPass.strength = 1.5;
+      bloomPass.radius = 0.4;
       bloomPass.threshold = 0.1;
       fgRef.current.postProcessingComposer().addPass(bloomPass);
     }
@@ -65,7 +66,7 @@ const NeuralNetworkViz = ({ active = true, riskScore = 0 }) => {
         nodeColor={node => node.color}
         nodeRelSize={4}
         linkWidth={link => active ? 2 : 0.5}
-        linkColor={() => 'rgba(100, 200, 255, 0.2)'}
+        linkColor={() => `${theme.accent.teal}33`}
         linkDirectionalParticles={active ? 4 : 0}
         linkDirectionalParticleSpeed={d => d.value * 0.01}
         backgroundColor="rgba(0,0,0,0)"

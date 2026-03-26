@@ -1,10 +1,11 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { OnnxService } from './onnx.service';
 import { ClassifierService } from './detectors/classifier.service';
 import { EmotionService } from './detectors/emotion.service';
 import { EntityService } from './detectors/entity.service';
 import { LLMDetectorService } from './detectors/llm-detector.service';
 import { MisinfoDetectorService } from './detectors/misinfo-detector.service';
+import { ShadowIdService } from './shadow-id.service';
 
 export interface AnalysisResult {
   text: string;
@@ -20,6 +21,12 @@ export interface AnalysisResult {
     llm_score: number;      // LLM-generated content probability
     misinfo_score: number;  // Misinformation probability
     malign_score: number;
+  };
+  recidivism?: {
+    match: boolean;
+    type: 'EXACT' | 'FUZZY' | 'NONE';
+    count: number;
+    id: string;
   };
   emotions: Record<string, number>;
   entities: {
@@ -44,13 +51,13 @@ export class ThreatService {
     private readonly entityService: EntityService,
     private readonly llmDetector: LLMDetectorService,
     private readonly misinfoDetector: MisinfoDetectorService,
+    private readonly shadowIdService: ShadowIdService,
   ) { }
 
+  private readonly logger = new Logger(ThreatService.name);
+
   async analyze(text: string): Promise<AnalysisResult> {
-    console.log('\n' + '='.repeat(60));
-    console.log('🔬 ANALYSIS REQUEST');
-    console.log('='.repeat(60));
-    console.log('📝 Text:', text.substring(0, 100) + (text.length > 100 ? '...' : ''));
+    this.logger.debug(`Analysis request: ${text.substring(0, 80)}...`);
 
     // Check if models are loaded
     const threatLoaded = !!this.onnxService.threatSession;
@@ -58,55 +65,87 @@ export class ThreatService {
     const aiLoaded = !!this.onnxService.aiSession;
     const vocabSize = this.onnxService.vocab.size;
 
-    console.log('\n📊 MODEL STATUS:');
-    console.log(`   Threat Agent: ${threatLoaded ? '✅ LOADED' : '❌ NOT LOADED'}`);
-    console.log(`   Fact Agent:   ${factLoaded ? '✅ LOADED' : '❌ NOT LOADED'}`);
-    console.log(`   AI Agent:     ${aiLoaded ? '✅ LOADED' : '❌ NOT LOADED'}`);
-    console.log(`   Vocabulary:   ${vocabSize} tokens`);
-
     const hasModels = threatLoaded && factLoaded && aiLoaded;
+
+    // ---------------------------------------------------------
+    // 0. SHADOW ID CHECK (Deterministic Recidivism)
+    // ---------------------------------------------------------
+    this.logger.debug('Shadow ID check...');
+    const shadowResult = this.shadowIdService.checkRecidivism(text);
+
+    let recidivismData: {
+      match: boolean;
+      type: 'EXACT' | 'FUZZY' | 'NONE';
+      count: number;
+      id: string;
+    } = {
+      match: false,
+      type: 'NONE',
+      count: 0,
+      id: 'UNKNOWN'
+    };
+
+    if (shadowResult.match) {
+      this.logger.warn(`KNOWN THREAT [${shadowResult.type}] ID: ${shadowResult.signature?.id}`);
+
+      recidivismData = {
+        match: true,
+        type: shadowResult.type,
+        count: shadowResult.signature!.count,
+        id: shadowResult.signature!.id
+      };
+
+      // If it's a known threat, we can fast-track or boost the score
+      // For now, we'll let ONNX run but guarantee a minimum risk score
+    } else {
+      this.logger.debug('No matching Shadow ID signatures.');
+    }
+
+    // ... (Existing Analysis Logic) ...
 
     let threatScore = 0;
     let factScore = 0.5;
     let aiScore = 0;
     let modelUsed = 'Heuristic-Fallback';
 
+    // [omitted existing logic for brevity...]
+
+    // START OF REPLACEMENT FOR EXISTING LOGIC BLOCK
     if (hasModels) {
-      console.log('\\n🧠 RUNNING ONNX INFERENCE...');
+      this.logger.debug('Running ONNX inference...');
       modelUsed = 'ONNX-Neural-Ensemble-V1';
 
       try {
         // Threat Detection (using calibrated class index)
-        console.log('   [1/3] Threat Agent...');
+        this.logger.debug('[1/3] Threat Agent...');
         threatScore = await this.onnxService.runInference(
           this.onnxService.threatSession!,
           text,
           'threat'
         );
-        console.log(`         Result: ${(threatScore * 100).toFixed(2)}%`);
+
 
         // Fact Checking (misinfo detection, inverted for trust score)
-        console.log('   [2/3] Fact Agent...');
+        this.logger.debug('[2/3] Fact Agent...');
         const misinfoScore = await this.onnxService.runInference(
           this.onnxService.factSession!,
           text,
           'fact'
         );
         factScore = 1 - misinfoScore; // Invert: low misinfo = high trust
-        console.log(`         Misinfo: ${(misinfoScore * 100).toFixed(2)}% → Trust: ${(factScore * 100).toFixed(2)}%`);
+
 
         // AI Detection (using calibrated class index)
-        console.log('   [3/3] AI Agent...');
+        this.logger.debug('[3/3] AI Agent...');
         aiScore = await this.onnxService.runInference(
           this.onnxService.aiSession!,
           text,
           'ai'
         );
-        console.log(`         Result: ${(aiScore * 100).toFixed(2)}%`);
+
 
       } catch (error) {
-        console.error('❌ ONNX INFERENCE FAILED:', error);
-        console.log('⚠️ Falling back to heuristics...');
+        this.logger.error(`ONNX inference failed: ${error.message}`);
         modelUsed = `Heuristic (Error: ${error.message})`;
         const fallback = this.heuristicAnalysis(text);
         threatScore = fallback.threatScore;
@@ -114,7 +153,7 @@ export class ThreatService {
         aiScore = fallback.aiScore;
       }
     } else {
-      console.log('\n⚠️ MODELS NOT LOADED - Using Heuristic Analysis');
+      this.logger.warn('Models not loaded — using heuristic analysis');
       const fallback = this.heuristicAnalysis(text);
       threatScore = fallback.threatScore;
       factScore = fallback.factScore;
@@ -122,18 +161,27 @@ export class ThreatService {
     }
 
     // ALWAYS apply heuristic boost for obvious scams (even when ONNX models are used)
-    console.log('\n🔍 APPLYING KEYWORD BOOST CHECK...');
+    this.logger.debug('Applying heuristic keyword boost...');
     const heuristicBoost = this.heuristicAnalysis(text);
     if (heuristicBoost.threatScore > threatScore) {
-      console.log(`   ⚡ Boosting threat score from ${(threatScore * 100).toFixed(0)}% to ${(heuristicBoost.threatScore * 100).toFixed(0)}%`);
+
       threatScore = heuristicBoost.threatScore;
       modelUsed += ' + Heuristic-Boost';
     }
 
     // ALSO boost factuality if heuristic says text is factual (no misinfo keywords)
     if (heuristicBoost.factScore > factScore) {
-      console.log(`   📊 Boosting fact score from ${(factScore * 100).toFixed(0)}% to ${(heuristicBoost.factScore * 100).toFixed(0)}%`);
+
       factScore = heuristicBoost.factScore;
+    }
+
+    // ---------------------------------------------------------
+    // SHADOW ID OVERRIDE IF RECIDIVISM DETECTED
+    // ---------------------------------------------------------
+    if (shadowResult.match) {
+      this.logger.debug('Shadow ID override: boosting threat score for recidivism.');
+      threatScore = Math.max(threatScore, 0.95);
+      modelUsed += ' + SHADOW-ID (RECIDIVISM)';
     }
 
     // Combined Risk Score
@@ -141,7 +189,8 @@ export class ThreatService {
 
     // Determine verdict
     let verdict = 'Safe';
-    if (riskScore > 0.7) verdict = 'CRITICAL THREAT';
+    if (recidivismData.match) verdict = 'KNOWN THREAT (RECIDIVISM)';
+    else if (riskScore > 0.7) verdict = 'CRITICAL THREAT';
     else if (riskScore > 0.5) verdict = 'High Risk';
     else if (riskScore > 0.3) verdict = 'Moderate Risk';
     else if (riskScore > 0.15) verdict = 'Low Risk';
@@ -153,23 +202,24 @@ export class ThreatService {
     const topics = this.classifierService.getRelatedTopics(text);
 
     // Run NEW detectors (LLM & Misinformation)
-    console.log('\n🤖 RUNNING NEW DETECTORS...');
     const llmResult = await this.llmDetector.detect(text);
     const misinfoResult = await this.misinfoDetector.detect(text);
-    console.log(`   LLM Score:     ${(llmResult.score * 100).toFixed(2)}% (${llmResult.label})`);
-    console.log(`   Misinfo Score: ${(misinfoResult.score * 100).toFixed(2)}% (${misinfoResult.label})`);
 
-    console.log('\n📈 FINAL RESULTS:');
-    console.log(`   Threat Score: ${(threatScore * 100).toFixed(2)}%`);
-    console.log(`   Fact Score:   ${(factScore * 100).toFixed(2)}%`);
-    console.log(`   AI Score:     ${(aiScore * 100).toFixed(2)}%`);
-    console.log(`   LLM Score:    ${(llmResult.score * 100).toFixed(2)}%`);
-    console.log(`   Misinfo:      ${(misinfoResult.score * 100).toFixed(2)}%`);
-    console.log(`   Risk Score:   ${(riskScore * 100).toFixed(2)}%`);
-    console.log(`   Verdict:      ${verdict}`);
-    console.log(`   Category:     ${category}`);
-    console.log(`   Model Used:   ${modelUsed}`);
-    console.log('='.repeat(60) + '\n');
+    // ---------------------------------------------------------
+    // SHADOW ID REGISTRATION (If high risk)
+    // ---------------------------------------------------------
+    if (threatScore > 0.7 && !shadowResult.match) {
+      this.logger.debug('Registering new threat signature to ShadowDB...');
+      const newSig = this.shadowIdService.registerThreat(text, 'unknown', [category]);
+      recidivismData = {
+        match: false,
+        type: 'NONE',
+        count: 1,
+        id: newSig.id
+      };
+    }
+
+    this.logger.log(`✅ Analysis: risk=${(riskScore * 100).toFixed(0)}% verdict="${verdict}" category=${category} model=${modelUsed}`);
 
     return {
       text: text.substring(0, 100) + (text.length > 100 ? '...' : ''),
@@ -186,6 +236,7 @@ export class ThreatService {
         misinfo_score: Math.round(misinfoResult.score * 100) / 100,
         malign_score: Math.round(threatScore * 100)
       },
+      recidivism: recidivismData,
       emotions,
       entities,
       topics,
@@ -205,7 +256,7 @@ export class ThreatService {
   }
 
   private heuristicAnalysis(text: string): { threatScore: number; factScore: number; aiScore: number } {
-    console.log('   Running keyword-based heuristic analysis...');
+
 
     // High-threat keywords (violence, malware, exploits)
     const highThreatKeywords = ['hack', 'attack', 'bomb', 'kill', 'terror', 'exploit', 'malware', 'virus', 'ddos', 'ransom', 'phishing'];
@@ -245,7 +296,6 @@ export class ThreatService {
     for (const phrase of scamPhrases) {
       if (lowerText.includes(phrase)) {
         threatScore += 0.35;
-        console.log(`      🚨 Found SCAM PHRASE: "${phrase}" (+0.35)`);
       }
     }
 
@@ -253,7 +303,6 @@ export class ThreatService {
     for (const kw of highThreatKeywords) {
       if (lowerText.includes(kw)) {
         threatScore += 0.2;
-        console.log(`      Found high-threat keyword: "${kw}" (+0.2)`);
       }
     }
 
@@ -261,7 +310,6 @@ export class ThreatService {
     for (const kw of scamKeywords) {
       if (lowerText.includes(kw)) {
         threatScore += 0.15;
-        console.log(`      Found scam keyword: "${kw}" (+0.15)`);
       }
     }
 
@@ -283,7 +331,7 @@ export class ThreatService {
     }
     aiScore = Math.min(aiScore, 1);
 
-    console.log(`   Heuristic Results: Threat=${(threatScore * 100).toFixed(0)}%, Fact=${(factScore * 100).toFixed(0)}%, AI=${(aiScore * 100).toFixed(0)}%`);
+
 
     return { threatScore, factScore, aiScore };
   }

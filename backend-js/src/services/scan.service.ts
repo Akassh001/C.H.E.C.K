@@ -13,11 +13,11 @@ export class ScanService {
     private configService: ConfigService,
   ) { }
 
-  async saveScan(channel: string, content: string, analysis: any) {
+  async saveScan(channel: string, content: string, analysis: any, sourceType: string = 'unknown') {
     const config = this.configService.getConfig();
 
     // Save message first
-    const savedMsg = await this.supabase.saveMessage(channel, content, 'telegram');
+    const savedMsg = await this.supabase.saveMessage(channel, content, sourceType);
 
     // Apply Sensitivity to Threat Thresholds
     const modifier = 0.8 - (config.sensitivity || 0.8);

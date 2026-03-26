@@ -1,8 +1,9 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
-import { Injectable, OnModuleInit } from '@nestjs/common';
+import { Injectable, OnModuleInit, Logger } from '@nestjs/common';
 
 @Injectable()
 export class SupabaseService implements OnModuleInit {
+  private readonly logger = new Logger(SupabaseService.name);
   private supabase: SupabaseClient;
 
   onModuleInit() {
@@ -20,7 +21,7 @@ export class SupabaseService implements OnModuleInit {
       },
     });
 
-    console.log('🚀 Supabase client initialized');
+    this.logger.log('Supabase client initialized');
   }
 
   get client(): SupabaseClient {
@@ -54,7 +55,7 @@ export class SupabaseService implements OnModuleInit {
       .single();
 
     if (error) {
-      console.error('Error saving message:', error);
+      this.logger.error('Error saving message:', error.message);
       throw error;
     }
 
@@ -82,7 +83,7 @@ export class SupabaseService implements OnModuleInit {
       .single();
 
     if (error) {
-      console.error('Error saving scan:', error);
+      this.logger.error('Error saving scan:', error.message);
       throw error;
     }
 
@@ -118,7 +119,7 @@ export class SupabaseService implements OnModuleInit {
       .limit(limit);
 
     if (error) {
-      console.error('Error fetching recent scans:', error);
+      this.logger.warn('Error fetching recent scans:', error.message);
       return [];
     }
 
@@ -157,7 +158,7 @@ export class SupabaseService implements OnModuleInit {
       .single();
 
     if (error) {
-      console.error('Error fetching stats:', error);
+      this.logger.warn('Error fetching stats, calculating manually:', error.message);
       // Fallback: calculate manually
       return this.calculateStatsManually();
     }
@@ -558,7 +559,7 @@ export class SupabaseService implements OnModuleInit {
   // ==================== ADMIN ====================
 
   async purgeAll() {
-    console.warn('⚠️ PURGING ALL DATA');
+    this.logger.warn('⚠️ PURGING ALL DATA');
     await this.supabase.from('alerts').delete().neq('id', '00000000-0000-0000-0000-000000000000');
     await this.supabase.from('feedback').delete().neq('id', '00000000-0000-0000-0000-000000000000');
     await this.supabase.from('scans').delete().neq('id', '00000000-0000-0000-0000-000000000000');

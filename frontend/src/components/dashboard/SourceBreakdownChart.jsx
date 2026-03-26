@@ -37,7 +37,7 @@ const SourceBreakdownChart = () => {
   };
 
   return (
-    <GlassCard title="THREAT SOURCE DISTRIBUTION" icon={Globe} accentColor={theme.accent.cyan} style={{ height: '100%' }}>
+    <GlassCard title="THREAT SOURCE DISTRIBUTION" icon={Globe} accentColor={theme.accent.teal} style={{ height: '100%' }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', height: '100%' }}>
 
         {loading ? (

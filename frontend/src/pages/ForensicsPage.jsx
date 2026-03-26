@@ -103,22 +103,22 @@ const ForensicsPage = () => {
         // Draw node
         ctx.beginPath();
         ctx.arc(x, y, 8 + activity * 8, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255, 107, 53, ${0.3 + activity * 0.7})`;
+        ctx.fillStyle = `rgba(0, 240, 255, ${0.3 + activity * 0.7})`;
         ctx.fill();
 
-        ctx.strokeStyle = `rgba(255, 140, 90, ${0.8 + activity * 0.2})`;
+        ctx.strokeStyle = `rgba(0, 240, 255, ${0.8 + activity * 0.2})`;
         ctx.lineWidth = 2;
         ctx.stroke();
 
         // Glow effect
         ctx.shadowBlur = 20;
-        ctx.shadowColor = '#FF6B35';
+        ctx.shadowColor = '#00f0ff';
         ctx.fill();
         ctx.shadowBlur = 0;
       }
 
       // Draw connections
-      ctx.strokeStyle = 'rgba(255, 107, 53, 0.2)';
+      ctx.strokeStyle = 'rgba(0, 240, 255, 0.2)';
       ctx.lineWidth = 1;
 
       for (let i = 0; i < nodes.length; i++) {
@@ -128,7 +128,7 @@ const ForensicsPage = () => {
             ctx.beginPath();
             ctx.moveTo(nodes[i].x, nodes[i].y);
             ctx.lineTo(nodes[j].x, nodes[j].y);
-            ctx.strokeStyle = `rgba(255, 107, 53, ${avgActivity * 0.5})`;
+            ctx.strokeStyle = `rgba(0, 240, 255, ${avgActivity * 0.5})`;
             ctx.stroke();
           }
         }
@@ -138,11 +138,11 @@ const ForensicsPage = () => {
       const pulseRadius = 30 + Math.sin(rotation * 3) * 10;
       ctx.beginPath();
       ctx.arc(centerX, centerY, pulseRadius, 0, Math.PI * 2);
-      ctx.strokeStyle = '#FF6B35';
+      ctx.strokeStyle = '#00f0ff';
       ctx.lineWidth = 3;
       ctx.stroke();
 
-      ctx.fillStyle = 'rgba(255, 107, 53, 0.1)';
+      ctx.fillStyle = 'rgba(0, 240, 255, 0.1)';
       ctx.fill();
 
       animationFrame = requestAnimationFrame(render);
@@ -304,7 +304,7 @@ const ForensicsPage = () => {
       <div className="forensics-header">
         <div className="header-content">
           <Brain className="brain-icon" />
-          <h1><span style={{ color: '#FF6B35' }}>Neural</span> <span style={{ color: '#FFFFFF' }}>Nexus</span></h1>
+          <h1><span style={{ color: '#00f0ff' }}>Neural</span> <span style={{ color: '#e2e8f0' }}>Nexus</span></h1>
           <div className="subtitle">Cognitive Forensics Terminal</div>
         </div>
         <div className={`connection-status ${connectionStatus}`}>
@@ -403,7 +403,7 @@ const ForensicsPage = () => {
                 className="activity-bar"
                 style={{
                   height: `${activity * 100}%`,
-                  backgroundColor: `rgba(255, 107, 53, ${0.3 + activity * 0.7})`
+                  backgroundColor: `rgba(0, 240, 255, ${0.3 + activity * 0.7})`
                 }}
               />
             ))}

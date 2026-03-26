@@ -3,27 +3,27 @@ import { Link, useLocation } from 'react-router-dom';
 import { LayoutDashboard, Microscope, Settings, LogOut, ShieldAlert, Globe, Brain } from 'lucide-react';
 
 // ============================================================================
-// TOP NAVBAR - C.H.E.C.K. COMMAND CENTER
+// TOP NAVBAR - C.H.E.C.K. COMMAND CENTER — VOID OPS THEME
 // ============================================================================
 const theme = {
   bg: {
-    glass: 'rgba(45, 45, 45, 0.95)',
-    active: 'rgba(255, 107, 53, 0.15)',
+    glass: 'rgba(3, 0, 20, 0.92)',
+    active: 'rgba(0, 240, 255, 0.08)',
   },
   border: {
-    subtle: 'rgba(255, 255, 255, 0.08)',
-    accent: 'rgba(255, 107, 53, 0.5)',
+    subtle: 'rgba(0, 240, 255, 0.06)',
+    accent: 'rgba(0, 240, 255, 0.35)',
   },
   text: {
-    primary: '#FFFFFF',
-    secondary: '#B0B0B0',
-    accent: '#FF6B35',
-    mimosa: '#FF8C5A',
-    glow: '0 0 20px rgba(255, 107, 53, 0.5)'
+    primary: '#e2e8f0',
+    secondary: '#64748b',
+    accent: '#00f0ff',
+    mimosa: '#a855f7',
+    glow: '0 0 20px rgba(0, 240, 255, 0.4)'
   },
   gradients: {
-    logo: 'linear-gradient(90deg, #1F1F1F, #2D2D2D, #1F1F1F)',
-    activeBorder: 'linear-gradient(90deg, #1F1F1F, #FF6B35)'
+    logo: 'linear-gradient(90deg, #00f0ff, #a855f7)',
+    activeBorder: 'linear-gradient(90deg, #00f0ff, #a855f7)'
   }
 };
 
@@ -51,7 +51,7 @@ const TopNavbar = () => {
           position: 'relative', overflow: 'hidden'
         }}
         onMouseEnter={(e) => {
-          if (!active) e.currentTarget.style.background = 'rgba(255,255,255,0.03)';
+          if (!active) e.currentTarget.style.background = 'rgba(0, 240, 255, 0.03)';
         }}
         onMouseLeave={(e) => {
           if (!active) e.currentTarget.style.background = 'transparent';
@@ -86,12 +86,12 @@ const TopNavbar = () => {
       zIndex: 1000,
       display: 'flex', alignItems: 'center', justifyContent: 'space-between',
       padding: '0 32px',
-      boxShadow: '0 4px 30px rgba(0,0,0,0.5)'
+      boxShadow: '0 4px 30px rgba(0,0,0,0.7)'
     }}>
       {/* Top Gradient Line */}
       <div style={{
         position: 'absolute', top: 0, left: 0, right: 0, height: '1px',
-        background: 'linear-gradient(90deg, transparent, rgba(255, 107, 53, 0.6), rgba(255, 140, 90, 0.4), transparent)'
+        background: 'linear-gradient(90deg, transparent, rgba(0, 240, 255, 0.4), rgba(168, 85, 247, 0.3), transparent)'
       }} />
 
       {/* BRANDING */}
@@ -108,7 +108,7 @@ const TopNavbar = () => {
           }} />
           <div style={{
             position: 'absolute', inset: '4px', borderRadius: '50%',
-            border: '2px solid #FF6B35', opacity: 0.5,
+            border: '2px solid #a855f7', opacity: 0.5,
             animation: 'spin 12s linear infinite'
           }} />
           <ShieldAlert size={18} color={theme.text.accent} style={{ position: 'relative', zIndex: 1 }} />
@@ -117,14 +117,15 @@ const TopNavbar = () => {
         <div>
           <div style={{
             fontSize: '1.4rem', fontWeight: '800', lineHeight: 1,
-            fontFamily: "'Nunito', sans-serif", letterSpacing: '0.08em',
-            color: '#F5F5DC',
-            textShadow: '0 2px 4px rgba(0,0,0,0.3)'
+            fontFamily: "'Orbitron', sans-serif", letterSpacing: '0.08em',
+            background: theme.gradients.logo,
+            WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent',
+            filter: 'drop-shadow(0 0 8px rgba(0, 240, 255, 0.3))'
           }}>
             C.H.E.C.K.
           </div>
           <div style={{
-            fontSize: '0.6rem', color: '#1F1F1F', letterSpacing: '0.25em',
+            fontSize: '0.6rem', color: '#64748b', letterSpacing: '0.25em',
             textTransform: 'uppercase', marginTop: '3px', fontWeight: '600'
           }}>
             DEFENSE SYSTEM // V4.0
@@ -135,7 +136,7 @@ const TopNavbar = () => {
       {/* NAVIGATION */}
       <div style={{
         display: 'flex', gap: '6px',
-        background: 'rgba(255,255,255,0.02)', padding: '6px 8px',
+        background: 'rgba(0, 240, 255, 0.02)', padding: '6px 8px',
         borderRadius: '14px', border: `1px solid ${theme.border.subtle}`
       }}>
         <NavLink to="/dashboard" icon={LayoutDashboard} label="Command Center" />
@@ -146,14 +147,12 @@ const TopNavbar = () => {
 
       {/* SYSTEM CONTROLS */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '24px' }}>
-
-
         {/* Disconnect */}
         <Link to="/login" style={{
           display: 'flex', alignItems: 'center', gap: '8px',
           padding: '10px 18px', borderRadius: '10px',
-          background: 'rgba(231, 76, 60, 0.1)', border: '1px solid rgba(231, 76, 60, 0.25)',
-          color: '#e74c3c', textDecoration: 'none', fontWeight: '600', fontSize: '0.8rem',
+          background: 'rgba(255, 45, 85, 0.08)', border: '1px solid rgba(255, 45, 85, 0.25)',
+          color: '#ff2d55', textDecoration: 'none', fontWeight: '600', fontSize: '0.8rem',
           transition: 'all 0.2s',
           letterSpacing: '0.05em'
         }}>

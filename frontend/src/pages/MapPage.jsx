@@ -4,12 +4,12 @@ import client from '../api/client';
 import { Shield, Globe as GlobeIcon, Radio, Activity, AlertTriangle, MapPin, Wifi } from 'lucide-react';
 
 // ============================================================================
-// THEME - Pumpkin & Charcoal
+// THEME - Void Ops Dark
 // ============================================================================
 const theme = {
-  bg: { primary: '#E87A3D', card: '#2D2D2D' },
-  accent: { red: '#ef4444', green: '#27ae60', purple: '#FF6B35', blue: '#FF8C5A', yellow: '#FF6B35' },
-  text: { primary: '#FFFFFF', secondary: '#B0B0B0', muted: '#808080' }
+  bg: { primary: '#030014', card: '#0a0f1e' },
+  accent: { red: '#ff2d55', green: '#00e676', purple: '#a855f7', blue: '#38bdf8', yellow: '#f59e0b' },
+  text: { primary: '#e2e8f0', secondary: '#94a3b8', muted: '#64748b' }
 };
 
 // ============================================================================
@@ -206,10 +206,10 @@ const MapPage = () => {
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '24px' }}>
         <div>
           <h1 style={{ fontSize: '2.5rem', fontWeight: 900, fontFamily: "'Orbitron', sans-serif", margin: 0, display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <GlobeIcon size={32} color="#1F1F1F" />
-            <span style={{ color: '#1F1F1F' }}>GLOBAL THREAT</span> <span style={{ color: '#FFFFFF' }}>VECTOR</span>
+            <GlobeIcon size={32} color="#00f0ff" />
+            <span style={{ color: '#00f0ff' }}>GLOBAL THREAT</span> <span style={{ color: '#e2e8f0' }}>VECTOR</span>
           </h1>
-          <p style={{ color: '#4A4A4A', fontSize: '0.9rem', marginTop: '8px' }}>
+          <p style={{ color: '#64748b', fontSize: '0.9rem', marginTop: '8px' }}>
             Real-time 3D visualization of intercepted neural threats
           </p>
         </div>
@@ -255,11 +255,11 @@ const MapPage = () => {
       {/* GLOBE CONTAINER */}
       <div id="globe-container" style={{
         flex: 1, position: 'relative',
-        background: 'radial-gradient(circle at 50% 50%, #3D3D3D 0%, #2D2D2D 100%)',
+        background: 'radial-gradient(circle at 50% 50%, #111827 0%, #030014 100%)',
         borderRadius: '20px',
-        border: `1px solid rgba(255, 107, 53, 0.3)`,
+        border: `1px solid rgba(0, 240, 255, 0.15)`,
         overflow: 'hidden',
-        boxShadow: `0 0 60px rgba(255, 107, 53, 0.15), inset 0 0 60px rgba(0,0,0,0.5)`
+        boxShadow: `0 0 60px rgba(0, 240, 255, 0.08), inset 0 0 60px rgba(0,0,0,0.5)`
       }}>
         <Globe
           ref={globeEl}

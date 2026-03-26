@@ -22,7 +22,7 @@ const NexusCore = () => {
 
         {/* INNER CORE (Glow) */}
         <div className="absolute inset-0 m-auto w-16 h-16 rounded-full bg-cyan-500/20 blur-xl animate-pulse" />
-        <div className="absolute inset-0 m-auto w-8 h-8 rounded-full bg-white shadow-[0_0_20px_#00f5d4] animate-pulse" />
+        <div className="absolute inset-0 m-auto w-8 h-8 rounded-full bg-white shadow-[0_0_20px_#00f0ff] animate-pulse" />
 
         {/* RING 1 (Horizontal) */}
         <div className="absolute inset-0 rounded-full border border-cyan-500/30 border-t-cyan-400 border-b-transparent animate-spin-reverse"

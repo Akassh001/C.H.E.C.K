@@ -174,4 +174,15 @@ export class NexusGateway implements OnGatewayConnection, OnGatewayDisconnect {
       timestamp: new Date().toISOString(),
     });
   }
+
+  /**
+   * Broadcast Nemesis hunt events to all connected clients
+   * Used by NemesisService for real-time hunt streaming
+   */
+  broadcastNemesisEvent(event: string, data: any) {
+    this.server.emit(event, {
+      ...data,
+      timestamp: new Date().toISOString(),
+    });
+  }
 }

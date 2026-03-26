@@ -2,11 +2,12 @@ import React, { useRef, useEffect, useState } from 'react';
 import ForceGraph3D from 'react-force-graph-3d';
 import { motion } from 'framer-motion';
 import { useResizeObserver } from '../hooks/useResizeObserver';
+import { theme } from '../theme';
 
 // ===================================
 // 1. HOLO-RADAR CHART (SVG)
 // ===================================
-export const HoloRadarChart = ({ data, color = '#00F5D4' }) => {
+export const HoloRadarChart = ({ data, color = theme.accent.teal }) => {
   // Expected data: { threat: 0.8, fact: 0.2, ai: 0.5, toxic: 0.1, sentiment: 0.6 }
   const metrics = [
     { key: 'threat', label: 'THREAT', angle: 0 },
@@ -147,7 +148,7 @@ export const TopicUniverse = ({ topics = [] }) => {
           height={dimensions.height}
           graphData={graphData}
           nodeLabel="id"
-          nodeColor={n => n.group === 0 ? '#4CC9F0' : n.group === 1 ? '#B5179E' : '#7209B7'}
+          nodeColor={n => n.group === 0 ? theme.accent.teal : n.group === 1 ? theme.accent.mimosa : theme.accent.warning}
           nodeVal={10}
           linkColor={() => '#ffffff10'}
           linkWidth={1}
@@ -172,10 +173,10 @@ export const EmotionSpectrum = ({ emotions }) => {
   // Map to colors
   const map = {
     joy: '#F72585',      // Pink
-    anger: '#f59e0b',    // Orange/Amber (Pumpkin-aligned)
-    fear: '#7209B7',     // Purple
-    sadness: '#4CC9F0',  // Blue
-    neutral: '#4B5563'   // Gray
+    anger: theme.accent.ember,    // Ember (updated from pumpkin)
+    fear: theme.accent.mimosa,     // Purple
+    sadness: theme.accent.teal,  // Blue
+    neutral: theme.text.dim   // Gray
   };
 
   return (

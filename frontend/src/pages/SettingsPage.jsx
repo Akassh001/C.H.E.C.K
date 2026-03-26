@@ -7,26 +7,25 @@ import {
 } from 'lucide-react';
 
 // ============================================================================
-// THEME - Pumpkin & Charcoal
+// THEME - Void Ops Dark
 // ============================================================================
 const theme = {
-  bg: { primary: '#E87A3D', card: '#2D2D2D', cardHover: '#3D3D3D' },
-  border: { subtle: 'rgba(255, 255, 255, 0.1)', accent: 'rgba(255, 107, 53, 0.5)' },
+  bg: { primary: '#0a0f1e', card: '#0d1525', cardHover: '#1a2035' },
+  border: { subtle: 'rgba(0, 240, 255, 0.06)', accent: 'rgba(0, 240, 255, 0.35)' },
   accent: {
-    jade: '#FF6B35',        // Pumpkin - Primary accent
-    jadeDark: '#E85A2A',    // Darker pumpkin for hover states
-    jadeLight: '#FF8C5A',   // Lighter pumpkin for subtle accents
-    navy: '#2D2D2D',        // Charcoal - Primary background
-    navyLight: '#3D3D3D',   // Lighter charcoal for cards
-    // Keep complementary colors for specific UI elements
-    green: '#27ae60',
-    red: '#f87171',
-    yellow: '#FF6B35',
-    cyan: '#FF6B35',
-    purple: '#FF6B35',      // Map to pumpkin for consistency
-    blue: '#FF8C5A'         // Map to light pumpkin
+    jade: '#00f0ff',
+    jadeDark: '#00c8d4',
+    jadeLight: '#67e8f9',
+    navy: '#0a0f1e',
+    navyLight: '#1a2035',
+    green: '#00e676',
+    red: '#ff2d55',
+    yellow: '#f59e0b',
+    cyan: '#00f0ff',
+    purple: '#a855f7',
+    blue: '#38bdf8'
   },
-  text: { primary: '#FFFFFF', secondary: '#B0B0B0', muted: '#808080' }
+  text: { primary: '#e2e8f0', secondary: '#94a3b8', muted: '#64748b' }
 };
 
 // ============================================================================
@@ -278,10 +277,10 @@ const SettingsPage = () => {
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '40px' }}>
         <div>
           <h1 style={{ fontSize: '2.5rem', fontWeight: 900, fontFamily: "'Orbitron', sans-serif", margin: 0, display: 'flex', alignItems: 'center', gap: '14px' }}>
-            <Settings size={36} color="#1F1F1F" />
-            <span style={{ color: '#1F1F1F' }}>SYSTEM</span> <span style={{ color: '#FFFFFF' }}>CONFIGURATION</span>
+            <Settings size={36} color="#00f0ff" />
+            <span style={{ color: '#00f0ff' }}>SYSTEM</span> <span style={{ color: '#e2e8f0' }}>CONFIGURATION</span>
           </h1>
-          <p style={{ color: '#4A4A4A', fontSize: '0.9rem', marginTop: '8px' }}>
+          <p style={{ color: '#64748b', fontSize: '0.9rem', marginTop: '8px' }}>
             Manage neural network parameters, agents, and security protocols
           </p>
         </div>

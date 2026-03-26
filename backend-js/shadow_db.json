@@ -1,0 +1,128 @@
+[
+  {
+    "id": "THREAT-82896A6C",
+    "hash": "d069bacac355dbbd6e59eda009dcdd7168a8a97858e2e389b9675a22f35a56eb",
+    "text_snippet": "This week’s ThreatsDay recap starts with core platform risk.\n\n🔓 OpenSSL RCE flaws\n📄 Foxit PDF exploits\n🤖 Copilot DLP bypass\n📬 Enterprise email exposure\n🛠 Patches issued\n🧪 ClickFix macOS hits\n📦 Loaders → RATs/ransomware\n🌐 Typosquat delivery chains\n🏭 119 groups hit OT/ICS\n🔗 Supply-chain entry tactics\n🔑 LLM-made passwords\n📊 Weak randomness patterns\n🎯 Predictable outputs\n🛡 Security workflow risk\n\n🔗 Complete recap → https://thehackernews.com/2026/02/threatsday-bulletin-openssl-rce-foxit-0.html",
+    "first_seen": "2026-02-19T18:27:34.324Z",
+    "last_seen": "2026-02-19T18:27:34.324Z",
+    "count": 1,
+    "source_channels": [
+      "unknown"
+    ],
+    "tags": [
+      "Scam/Phishing"
+    ]
+  },
+  {
+    "id": "THREAT-2D1EECCA",
+    "hash": "2f54a3cdf04d5f49b870d0dcf4b9c1f83f5bad7204950ad620380fdae3b23625",
+    "text_snippet": "🛑 A new academic study mapped password recovery attack paths across Bitwarden, LastPass, and Dashlane—testing zero-knowledge designs against a malicious server model.\n\nResearchers identified 25 attack scenarios impacting vault integrity and recovery flows. No active exploitation reported.\n\n🔗 Research scope, attack methods and vendor fixes → https://thehackernews.com/2026/02/study-uncovers-25-password-recovery.html",
+    "first_seen": "2026-02-19T18:28:42.578Z",
+    "last_seen": "2026-02-19T18:28:42.578Z",
+    "count": 1,
+    "source_channels": [
+      "unknown"
+    ],
+    "tags": [
+      "Violence/Hate"
+    ]
+  },
+  {
+    "id": "THREAT-CEE82776",
+    "hash": "e7e22f5bdfa3460dfaba0953dcfe68cfc1395268262133a3edbdf6a949345181",
+    "text_snippet": "The week in cyber:\n\n📎 Add-in supply chain abuse\n🧠 AI in attack workflows\n🐛 Active zero-days patched\n🔐 Privileged access exploits\n☁️ Cloud infra hijacks\n🤖 Crypto mining botnets\n📡 IRC-based C2 returns\n🛠️ PoC exploits weaponized\n🏭 Defense sector targeting\n\n🔗 Full Weekly Cybersecurity Recap → https://thehackernews.com/2026/02/weekly-recap-outlook-add-ins-hijack-0.html",
+    "first_seen": "2026-02-19T18:28:44.953Z",
+    "last_seen": "2026-02-19T18:28:44.953Z",
+    "count": 1,
+    "source_channels": [
+      "unknown"
+    ],
+    "tags": [
+      "Violence/Hate"
+    ]
+  },
+  {
+    "id": "THREAT-EF0BE32D",
+    "hash": "593b960c35c2751a0ce3fdb991b7f2999f6eb1c400880cb0ae01134e9c031189",
+    "text_snippet": "🚨 Google patched Chrome zero-day CVE-2026-2441, a CVSS 8.8 bug already exploited in attacks.\n\nThe CSS use-after-free flaw allows sandboxed remote code execution via malicious pages.\n\n🔗 Read → https://thehackernews.com/2026/02/new-chrome-zero-day-cve-2026-2441-under.html\n\nFirst active Chrome zero-day fixed this year. Update now.",
+    "first_seen": "2026-02-19T18:28:53.580Z",
+    "last_seen": "2026-02-19T18:28:53.580Z",
+    "count": 1,
+    "source_channels": [
+      "unknown"
+    ],
+    "tags": [
+      "Violence/Hate"
+    ]
+  },
+  {
+    "id": "THREAT-E43A5855",
+    "hash": "0ee0138a27ce87b1b66ecfc61af2f311a11ece92288af8026c7aca4838d3c9f1",
+    "text_snippet": "⚠️ Microsoft detailed a new ClickFix variant abusing DNS lookups via nslookup to stage malware.\n\nVictims run commands that fetch payloads from attacker-controlled resolvers, bypassing web defenses and blending into normal traffic.\n\nLeads to RAT deployment and persistence.\n\n🔗 Read here → https://thehackernews.com/2026/02/microsoft-discloses-dns-based-clickfix.html",
+    "first_seen": "2026-02-19T18:28:55.982Z",
+    "last_seen": "2026-02-19T18:28:55.982Z",
+    "count": 1,
+    "source_channels": [
+      "unknown"
+    ],
+    "tags": [
+      "Violence/Hate"
+    ]
+  },
+  {
+    "id": "THREAT-DD27987C",
+    "hash": "d12f142a160a53a5375ade043718b3283067f0fc83f2a03ba828631003baed03",
+    "text_snippet": "npm killed long-lived tokens after the Sha1-Hulud attack, shifting to short-lived sessions and MFA by default.\n\nSecurity improved — but MFA phishing and optional publish protections still leave gaps. Console access can still mean package compromise.\n\n🔗 Where the new model still fails → https://thehackernews.com/2026/02/npms-update-to-harden-their-supply.html",
+    "first_seen": "2026-02-19T18:29:08.513Z",
+    "last_seen": "2026-02-19T18:29:08.513Z",
+    "count": 1,
+    "source_channels": [
+      "unknown"
+    ],
+    "tags": [
+      "Violence/Hate"
+    ]
+  },
+  {
+    "id": "THREAT-69F2C477",
+    "hash": "3e145363f0f1f707b120e9f6b5323d01c41d6fe052c0e82b7f6220cac52b5a5e",
+    "text_snippet": "if you click this link you will get a free iphone",
+    "first_seen": "2026-02-19T19:23:54.446Z",
+    "last_seen": "2026-03-20T09:09:19.601Z",
+    "count": 6,
+    "source_channels": [
+      "unknown"
+    ],
+    "tags": [
+      "Scam/Phishing"
+    ]
+  },
+  {
+    "id": "THREAT-0203E5FF",
+    "hash": "0eba79517952dc60b960e28c7dfed3e6d1ef4f37a76beaea0186c3904b32ad2f",
+    "text_snippet": "if you buy this iphone you will die",
+    "first_seen": "2026-02-19T19:33:09.496Z",
+    "last_seen": "2026-02-19T19:33:12.648Z",
+    "count": 7,
+    "source_channels": [
+      "unknown"
+    ],
+    "tags": [
+      "Violence/Hate"
+    ]
+  },
+  {
+    "id": "THREAT-9EBE064C",
+    "hash": "750d3e90c12a3613437aab7df750710483ad523111e85d755e99777fc7a9fdba",
+    "text_snippet": "suggest me a jaw dropping backend feauture that is highly needed \n",
+    "first_seen": "2026-02-20T18:22:57.130Z",
+    "last_seen": "2026-02-20T18:22:57.130Z",
+    "count": 1,
+    "source_channels": [
+      "unknown"
+    ],
+    "tags": [
+      "Low Risk"
+    ]
+  }
+]

@@ -5,20 +5,20 @@
 @tailwind utilities;
 
 /* ============================================================================
-   C.H.E.C.K. COMMAND CENTER - GLOBAL STYLES
-   Pumpkin & Charcoal Theme with Glassmorphism
+   C.H.E.C.K. COMMAND CENTER - VOID OPS DARK THEME
+   Deep black + electric cyan + spectral purple
    ============================================================================ */
 
 :root {
-  --bg-void: #E87A3D;
-  --bg-obsidian: #2D2D2D;
-  --bg-slate: #3D3D3D;
-  --accent-aurora: #2D2D2D;
-  --accent-teal: #2D2D2D;
-  --accent-teal-light: #4A4A4A;
-  --accent-mimosa: #FF6B35;
-  --accent-mimosa-light: #FF8C5A;
-  --accent-ember: #e74c3c;
+  --bg-void: #030014;
+  --bg-obsidian: #0a0f1e;
+  --bg-slate: #111827;
+  --accent-aurora: #00f0ff;
+  --accent-teal: #00f0ff;
+  --accent-teal-light: #67e8f9;
+  --accent-mimosa: #a855f7;
+  --accent-mimosa-light: #c084fc;
+  --accent-ember: #ff2d55;
 }
 
 * {
@@ -33,7 +33,7 @@ body,
   min-height: 100vh;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   background: var(--bg-void);
-  color: #FFFFFF;
+  color: #e2e8f0;
   overflow-x: hidden;
 }
 
@@ -42,7 +42,7 @@ body {
 }
 
 /* ============================================================================
-   PUMPKIN GRADIENT BACKGROUND
+   VOID BACKGROUND - Deep black with subtle color bleeds
    ============================================================================ */
 body::before {
   content: '';
@@ -52,34 +52,70 @@ body::before {
   right: 0;
   bottom: 0;
   z-index: -2;
-  background: linear-gradient(135deg, #E87A3D 0%, #D4652E 50%, #C45C26 100%);
+  background:
+    radial-gradient(ellipse at 15% 15%, rgba(0, 240, 255, 0.04) 0%, transparent 50%),
+    radial-gradient(ellipse at 85% 85%, rgba(168, 85, 247, 0.04) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(255, 45, 85, 0.02) 0%, transparent 40%),
+    linear-gradient(180deg, #030014 0%, #0a0520 50%, #0a0f1e 100%);
 }
 
+/* Scanline overlay */
+body::after {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 9998;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 0, 0, 0.03) 2px,
+    rgba(0, 0, 0, 0.03) 4px
+  );
+  opacity: 0.5;
+}
 
-
-
+/* Grid pattern overlay */
+#root::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+  background-size: 60px 60px;
+  pointer-events: none;
+}
 
 /* ============================================================================
    GLASSMORPHISM UTILITIES
    ============================================================================ */
 .glass-card {
-  background: rgba(45, 45, 45, 0.85) !important;
+  background: rgba(10, 15, 30, 0.85) !important;
   backdrop-filter: blur(20px) saturate(180%);
   -webkit-backdrop-filter: blur(20px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(0, 240, 255, 0.08);
   box-shadow:
-    0 8px 32px rgba(0, 0, 0, 0.4),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    0 8px 32px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.03);
 }
 
 .glass-card-elevated {
-  background: rgba(61, 61, 61, 0.9) !important;
+  background: rgba(15, 23, 42, 0.92) !important;
   backdrop-filter: blur(24px) saturate(200%);
   -webkit-backdrop-filter: blur(24px) saturate(200%);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(0, 240, 255, 0.12);
   box-shadow:
-    0 12px 48px rgba(0, 0, 0, 0.5),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    0 12px 48px rgba(0, 0, 0, 0.7),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
 /* ============================================================================
@@ -91,23 +127,23 @@ body::before {
 }
 
 ::-webkit-scrollbar-track {
-  background: rgba(45, 45, 45, 0.5);
+  background: rgba(10, 15, 30, 0.5);
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #3D3D3D, #FF6B35);
+  background: linear-gradient(180deg, #1e293b, #00f0ff40);
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg, #FF6B35, #FF8C5A);
+  background: linear-gradient(180deg, #00f0ff60, #a855f740);
 }
 
 /* Firefox scrollbar */
 * {
   scrollbar-width: thin;
-  scrollbar-color: #3D3D3D rgba(45, 45, 45, 0.5);
+  scrollbar-color: #1e293b rgba(10, 15, 30, 0.5);
 }
 
 /* ============================================================================
@@ -118,7 +154,6 @@ body::before {
     opacity: 0;
     transform: translateY(20px);
   }
-
   to {
     opacity: 1;
     transform: translateY(0);
@@ -130,7 +165,6 @@ body::before {
     opacity: 0;
     transform: translateX(-10px);
   }
-
   to {
     opacity: 1;
     transform: translateX(0);
@@ -138,61 +172,28 @@ body::before {
 }
 
 @keyframes pulse {
-
-  0%,
-  100% {
-    opacity: 1;
-  }
-
-  50% {
-    opacity: 0.5;
-  }
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
 }
 
 @keyframes glow {
-
-  0%,
-  100% {
-    box-shadow: 0 0 5px currentColor;
-  }
-
-  50% {
-    box-shadow: 0 0 20px currentColor, 0 0 30px currentColor;
-  }
+  0%, 100% { box-shadow: 0 0 5px currentColor; }
+  50% { box-shadow: 0 0 20px currentColor, 0 0 30px currentColor; }
 }
 
 @keyframes borderGlow {
-
-  0%,
-  100% {
-    border-color: rgba(45, 45, 45, 0.3);
-  }
-
-  50% {
-    border-color: rgba(255, 107, 53, 0.5);
-  }
+  0%, 100% { border-color: rgba(0, 240, 255, 0.1); }
+  50% { border-color: rgba(0, 240, 255, 0.4); }
 }
 
 @keyframes shimmer {
-  0% {
-    background-position: -200% 0;
-  }
-
-  100% {
-    background-position: 200% 0;
-  }
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
 }
 
 @keyframes float {
-
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-
-  50% {
-    transform: translateY(-4px);
-  }
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
 }
 
 /* ============================================================================
@@ -210,7 +211,7 @@ body::before {
    UTILITY CLASSES
    ============================================================================ */
 .text-gradient-aurora {
-  background: linear-gradient(135deg, #2D2D2D 0%, #3D3D3D 35%, #FF6B35 70%, #FF8C5A 100%);
+  background: linear-gradient(135deg, #00f0ff 0%, #38bdf8 35%, #a855f7 70%, #c084fc 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -226,74 +227,38 @@ body::before {
 
 .hover-lift:hover {
   transform: translateY(-4px);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+}
+
+/* Neon text utility */
+.text-neon {
+  text-shadow: 0 0 10px rgba(0, 240, 255, 0.5), 0 0 40px rgba(0, 240, 255, 0.2);
 }
 
 /* ============================================================================
    GLITCH EFFECT
    ============================================================================ */
 @keyframes glitch-skew {
-  0% {
-    transform: skew(0deg);
-  }
-
-  20% {
-    transform: skew(-2deg);
-  }
-
-  40% {
-    transform: skew(2deg);
-  }
-
-  60% {
-    transform: skew(-1deg);
-  }
-
-  80% {
-    transform: skew(1deg);
-  }
-
-  100% {
-    transform: skew(0deg);
-  }
+  0% { transform: skew(0deg); }
+  20% { transform: skew(-2deg); }
+  40% { transform: skew(2deg); }
+  60% { transform: skew(-1deg); }
+  80% { transform: skew(1deg); }
+  100% { transform: skew(0deg); }
 }
 
 @keyframes glitch-anim {
-  0% {
-    transform: translate(0);
-  }
-
-  20% {
-    transform: translate(-2px, 2px);
-  }
-
-  40% {
-    transform: translate(-2px, -2px);
-  }
-
-  60% {
-    transform: translate(2px, 2px);
-  }
-
-  80% {
-    transform: translate(2px, -2px);
-  }
-
-  100% {
-    transform: translate(0);
-  }
+  0% { transform: translate(0); }
+  20% { transform: translate(-2px, 2px); }
+  40% { transform: translate(-2px, -2px); }
+  60% { transform: translate(2px, 2px); }
+  80% { transform: translate(2px, -2px); }
+  100% { transform: translate(0); }
 }
 
 @keyframes glitch-flash {
-
-  0%,
-  100% {
-    filter: hue-rotate(0deg);
-  }
-
-  50% {
-    filter: hue-rotate(90deg) contrast(1.2);
-  }
+  0%, 100% { filter: hue-rotate(0deg); }
+  50% { filter: hue-rotate(90deg) contrast(1.2); }
 }
 
 .animate-glitch-ui {

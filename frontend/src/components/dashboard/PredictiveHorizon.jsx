@@ -53,9 +53,9 @@ const PredictiveHorizon = ({ history = [], predictions = [], theme }) => {
         <defs>
           {/* Gradient for area fill */}
           <linearGradient id="areaGradient" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={theme?.accent?.nebula || '#6366f1'} stopOpacity="0.4" />
-            <stop offset="50%" stopColor={theme?.accent?.nebula || '#6366f1'} stopOpacity="0.15" />
-            <stop offset="100%" stopColor={theme?.accent?.nebula || '#6366f1'} stopOpacity="0" />
+            <stop offset="0%" stopColor={theme?.accent?.mimosa || '#a855f7'} stopOpacity="0.4" />
+            <stop offset="50%" stopColor={theme?.accent?.mimosa || '#a855f7'} stopOpacity="0.15" />
+            <stop offset="100%" stopColor={theme?.accent?.mimosa || '#a855f7'} stopOpacity="0" />
           </linearGradient>
 
           {/* Glow filter */}
@@ -116,7 +116,7 @@ const PredictiveHorizon = ({ history = [], predictions = [], theme }) => {
         <path
           d={linePath}
           fill="none"
-          stroke={theme?.accent?.nebula || '#6366f1'}
+          stroke={theme?.accent?.mimosa || '#a855f7'}
           strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -129,7 +129,7 @@ const PredictiveHorizon = ({ history = [], predictions = [], theme }) => {
           y1={padding.top}
           x2={padding.left + chartWidth * 0.75}
           y2={height - padding.bottom}
-          stroke={theme?.accent?.solar || '#fbbf24'}
+          stroke={theme?.accent?.warning || '#f59e0b'}
           strokeWidth="1"
           strokeDasharray="3 3"
           opacity="0.5"
@@ -141,7 +141,7 @@ const PredictiveHorizon = ({ history = [], predictions = [], theme }) => {
             cx={points[points.length - 1].x}
             cy={points[points.length - 1].y}
             r="4"
-            fill={theme?.accent?.nebula || '#6366f1'}
+            fill={theme?.accent?.mimosa || '#a855f7'}
             filter="url(#glow)"
           />
         )}
@@ -150,7 +150,7 @@ const PredictiveHorizon = ({ history = [], predictions = [], theme }) => {
         <text
           x={padding.left + chartWidth * 0.82}
           y={padding.top + 8}
-          fill={theme?.accent?.solar || '#fbbf24'}
+          fill={theme?.accent?.warning || '#f59e0b'}
           fontSize="5.5"
           fontFamily="'JetBrains Mono', monospace"
           opacity="0.8"

@@ -58,5 +58,6 @@
         "judge": true,
         "profiler": true,
         "sentinel": false
-    }
+    },
+    "api_rate_limit": 100
 }

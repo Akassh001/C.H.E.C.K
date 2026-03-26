@@ -85,9 +85,9 @@ const ShootingStars = () => {
           this.trail[this.trail.length - 1]?.x || this.x,
           this.trail[this.trail.length - 1]?.y || this.y
         );
-        gradient.addColorStop(0, `rgba(0, 245, 212, ${this.opacity})`);
-        gradient.addColorStop(0.5, `rgba(99, 102, 241, ${this.opacity * 0.5})`);
-        gradient.addColorStop(1, 'rgba(0, 245, 212, 0)');
+        gradient.addColorStop(0, `rgba(0, 240, 255, ${this.opacity})`);
+        gradient.addColorStop(0.5, `rgba(168, 85, 247, ${this.opacity * 0.5})`);
+        gradient.addColorStop(1, 'rgba(0, 240, 255, 0)');
 
         ctx.strokeStyle = gradient;
         ctx.lineWidth = 2;
@@ -130,7 +130,7 @@ const ShootingStars = () => {
         const pulsedOpacity = this.opacity * (0.5 + Math.sin(this.pulse) * 0.5);
         ctx.beginPath();
         ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(165, 243, 252, ${pulsedOpacity})`;
+        ctx.fillStyle = `rgba(103, 232, 249, ${pulsedOpacity})`;
         ctx.fill();
       }
     }
@@ -146,7 +146,7 @@ const ShootingStars = () => {
         canvas.width * 0.1, canvas.height * 0.1, 0,
         canvas.width * 0.1, canvas.height * 0.1, canvas.width * 0.4
       );
-      grad1.addColorStop(0, 'rgba(0, 245, 212, 0.03)');
+      grad1.addColorStop(0, 'rgba(0, 240, 255, 0.03)');
       grad1.addColorStop(1, 'transparent');
       ctx.fillStyle = grad1;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -156,7 +156,7 @@ const ShootingStars = () => {
         canvas.width * 0.9, canvas.height * 0.9, 0,
         canvas.width * 0.9, canvas.height * 0.9, canvas.width * 0.5
       );
-      grad2.addColorStop(0, 'rgba(99, 102, 241, 0.02)');
+      grad2.addColorStop(0, 'rgba(168, 85, 247, 0.02)');
       grad2.addColorStop(1, 'transparent');
       ctx.fillStyle = grad2;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -166,7 +166,7 @@ const ShootingStars = () => {
         canvas.width * 0.5, canvas.height * 0.4, 0,
         canvas.width * 0.5, canvas.height * 0.4, canvas.width * 0.3
       );
-      grad3.addColorStop(0, 'rgba(251, 113, 133, 0.015)');
+      grad3.addColorStop(0, 'rgba(59, 130, 246, 0.015)');
       grad3.addColorStop(1, 'transparent');
       ctx.fillStyle = grad3;
       ctx.fillRect(0, 0, canvas.width, canvas.height);

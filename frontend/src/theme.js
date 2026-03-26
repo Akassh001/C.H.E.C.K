@@ -1,66 +1,68 @@
 // ============================================================================
-// PUMPKIN & CHARCOAL THEME - C.H.E.C.K. Command Center
+// VOID OPS THEME - C.H.E.C.K. Command Center
 // ============================================================================
-// A bold design system featuring warm pumpkin orange and deep charcoal
-// Features: Pumpkin backgrounds, charcoal accents, glass morphism, warm energy
+// Deep void black + electric cyan + spectral purple
+// A dark, cyberpunk military command center aesthetic
 
 export const theme = {
   // === BACKGROUNDS ===
   bg: {
-    void: '#E87A3D',       // Pumpkin orange (main background)
-    obsidian: '#2D2D2D',   // Charcoal card backgrounds
-    slate: '#3D3D3D',      // Elevated surfaces
-    elevated: '#4A4A4A',   // Hover states
+    void: '#030014',        // Deep void black (main background)
+    obsidian: '#0a0f1e',    // Card backgrounds - dark navy
+    slate: '#111827',       // Elevated surfaces
+    elevated: '#1a2035',    // Hover states
   },
 
   // === ACCENT COLORS ===
   accent: {
-    primary: '#1F1F1F',    // Deep charcoal
-    teal: '#2D2D2D',       // Primary charcoal
-    tealLight: '#4A4A4A',  // Light charcoal
-    mimosa: '#FF6B35',     // Bright pumpkin accent
-    mimosaLight: '#FF8C5A', // Light pumpkin
-    ember: '#e74c3c',      // Danger/Critical
-    success: '#27ae60',    // Success green
-    info: '#5dade2',       // Info blue
-    warning: '#f39c12',    // Warning orange
-    aurora: '#2D2D2D',     // Charcoal for aurora references
+    primary: '#00f0ff',     // Electric cyan - primary accent
+    teal: '#00f0ff',        // Primary cyan
+    tealLight: '#67e8f9',   // Light cyan
+    mimosa: '#a855f7',      // Spectral purple accent
+    mimosaLight: '#c084fc', // Light purple
+    ember: '#ff2d55',       // Danger/Critical - crimson pulse
+    success: '#00e676',     // Matrix green
+    info: '#38bdf8',        // Info blue
+    warning: '#f59e0b',     // Warning amber
+    aurora: '#00f0ff',      // Cyan aurora
+    cyber: '#00f0ff',       // Cyber cyan alias
   },
 
   // === TEXT ===
   text: {
-    bright: '#FFFFFF',     // Primary text (white on charcoal)
-    dim: '#B0B0B0',        // Secondary text
-    ghost: '#808080',      // Disabled/Muted
-    gold: '#FF6B35',       // Accent text (pumpkin)
+    bright: '#e2e8f0',      // Primary text
+    dim: '#94a3b8',         // Secondary text  
+    ghost: '#475569',       // Disabled/Muted
+    gold: '#00f0ff',        // Accent text (cyan)
   },
 
   // === GLASS MORPHISM ===
   glass: {
-    panel: 'rgba(45, 45, 45, 0.9)',
-    panelHover: 'rgba(61, 61, 61, 0.95)',
-    border: 'rgba(255, 107, 53, 0.2)',
-    borderHover: 'rgba(255, 107, 53, 0.5)',
-    highlight: 'rgba(255, 107, 53, 0.1)',
+    panel: 'rgba(10, 15, 30, 0.85)',
+    panelHover: 'rgba(15, 23, 42, 0.92)',
+    border: 'rgba(0, 240, 255, 0.12)',
+    borderHover: 'rgba(0, 240, 255, 0.35)',
+    highlight: 'rgba(0, 240, 255, 0.06)',
   },
 
   // === SHADOWS ===
   shadow: {
-    soft: '0 4px 20px rgba(0, 0, 0, 0.4)',
-    medium: '0 8px 30px rgba(0, 0, 0, 0.5)',
+    soft: '0 4px 20px rgba(0, 0, 0, 0.6)',
+    medium: '0 8px 30px rgba(0, 0, 0, 0.7)',
     glow: (color) => `0 0 30px ${color}25`,
-    tealGlow: '0 0 20px rgba(45, 45, 45, 0.5)',
-    mimosaGlow: '0 0 20px rgba(255, 107, 53, 0.4)',
+    tealGlow: '0 0 20px rgba(0, 240, 255, 0.25)',
+    mimosaGlow: '0 0 20px rgba(168, 85, 247, 0.3)',
   },
 
   // === GRADIENTS ===
   gradient: {
-    primary: 'linear-gradient(135deg, #2D2D2D 0%, #3D3D3D 50%, #FF6B35 100%)',
-    teal: 'linear-gradient(135deg, #2D2D2D 0%, #4A4A4A 100%)',
-    mimosa: 'linear-gradient(135deg, #FF6B35 0%, #FF8C5A 100%)',
-    card: 'linear-gradient(145deg, rgba(45, 45, 45, 0.95) 0%, rgba(61, 61, 61, 0.9) 100%)',
-    danger: 'linear-gradient(135deg, #e74c3c 0%, #c0392b 100%)',
-    success: 'linear-gradient(135deg, #27ae60 0%, #1abc9c 100%)',
+    primary: 'linear-gradient(135deg, #0a0f1e 0%, #111827 50%, #00f0ff 100%)',
+    teal: 'linear-gradient(135deg, #00f0ff 0%, #38bdf8 100%)',
+    mimosa: 'linear-gradient(135deg, #a855f7 0%, #c084fc 100%)',
+    card: 'linear-gradient(145deg, rgba(10, 15, 30, 0.95) 0%, rgba(17, 24, 39, 0.9) 100%)',
+    danger: 'linear-gradient(135deg, #ff2d55 0%, #dc2626 100%)',
+    success: 'linear-gradient(135deg, #00e676 0%, #10b981 100%)',
+    void: 'linear-gradient(180deg, #030014 0%, #0a0520 50%, #0a0f1e 100%)',
   },
 
   // === ANIMATIONS ===
@@ -119,8 +121,8 @@ export const keyframes = `
   }
   
   @keyframes borderGlow {
-    0%, 100% { border-color: rgba(45, 45, 45, 0.3); }
-    50% { border-color: rgba(255, 107, 53, 0.5); }
+    0%, 100% { border-color: rgba(0, 240, 255, 0.1); }
+    50% { border-color: rgba(0, 240, 255, 0.4); }
   }
   
   @keyframes rotate {
@@ -134,13 +136,23 @@ export const keyframes = `
   }
   
   @keyframes tealPulse {
-    0%, 100% { box-shadow: 0 0 10px rgba(45, 45, 45, 0.4); }
-    50% { box-shadow: 0 0 25px rgba(45, 45, 45, 0.7); }
+    0%, 100% { box-shadow: 0 0 10px rgba(0, 240, 255, 0.2); }
+    50% { box-shadow: 0 0 25px rgba(0, 240, 255, 0.5); }
   }
   
   @keyframes mimosaGlow {
-    0%, 100% { box-shadow: 0 0 10px rgba(255, 107, 53, 0.3); }
-    50% { box-shadow: 0 0 20px rgba(255, 107, 53, 0.6); }
+    0%, 100% { box-shadow: 0 0 10px rgba(168, 85, 247, 0.2); }
+    50% { box-shadow: 0 0 20px rgba(168, 85, 247, 0.5); }
+  }
+
+  @keyframes scanline {
+    0% { transform: translateY(-100%); }
+    100% { transform: translateY(100vh); }
+  }
+
+  @keyframes dataStream {
+    0% { background-position: 0% 0%; }
+    100% { background-position: 0% 100%; }
   }
 `;
 

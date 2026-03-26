@@ -81,15 +81,15 @@ const ThreatHorizonChart = ({ history = [], predictions = [] }) => {
         <div style={{ display: 'flex', alignItems: 'center', gap: theme.space.sm }}>
           <div style={{
             padding: '4px 8px',
-            background: `${theme.accent.nebula}20`,
-            border: `1px solid ${theme.accent.nebula}40`,
+            background: `${theme.accent.mimosa}20`,
+            border: `1px solid ${theme.accent.mimosa}40`,
             borderRadius: theme.radius.sm,
             display: 'flex',
             alignItems: 'center',
             gap: '6px'
           }}>
-            <TrendingUp size={12} color={theme.accent.nebula} />
-            <span style={{ fontSize: '0.65rem', fontWeight: 700, color: theme.accent.nebula }}>
+            <TrendingUp size={12} color={theme.accent.mimosa} />
+            <span style={{ fontSize: '0.65rem', fontWeight: 700, color: theme.accent.mimosa }}>
               NEURAL FORECAST
             </span>
           </div>
@@ -122,15 +122,15 @@ const ThreatHorizonChart = ({ history = [], predictions = [] }) => {
 
             {/* Prediction gradient */}
             <linearGradient id="predictionGradient" x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0%" stopColor={theme.accent.nebula} stopOpacity="0.3" />
-              <stop offset="100%" stopColor={theme.accent.nebula} stopOpacity="0" />
+              <stop offset="0%" stopColor={theme.accent.mimosa} stopOpacity="0.3" />
+              <stop offset="100%" stopColor={theme.accent.mimosa} stopOpacity="0" />
             </linearGradient>
 
             {/* Line gradient */}
             <linearGradient id="lineGradient" x1="0" x2="1" y1="0" y2="0">
               <stop offset="0%" stopColor={theme.accent.aurora} />
-              <stop offset="50%" stopColor={theme.accent.frost} />
-              <stop offset="100%" stopColor={theme.accent.nebula} />
+              <stop offset="50%" stopColor={theme.accent.tealLight} />
+              <stop offset="100%" stopColor={theme.accent.mimosa} />
             </linearGradient>
           </defs>
 
@@ -154,7 +154,7 @@ const ThreatHorizonChart = ({ history = [], predictions = [] }) => {
             y1="0"
             x2="50"
             y2={chartHeight}
-            stroke={theme.accent.solar}
+            stroke={theme.accent.warning}
             strokeWidth="0.5"
             strokeDasharray="3 3"
           />
@@ -162,7 +162,7 @@ const ThreatHorizonChart = ({ history = [], predictions = [] }) => {
             x="50"
             y="8"
             textAnchor="middle"
-            fill={theme.accent.solar}
+            fill={theme.accent.warning}
             fontSize="5"
             fontWeight="bold"
           >
@@ -173,7 +173,7 @@ const ThreatHorizonChart = ({ history = [], predictions = [] }) => {
           {confidencePath && (
             <path
               d={confidencePath}
-              fill={`${theme.accent.nebula}10`}
+              fill={`${theme.accent.mimosa}10`}
               stroke="none"
             />
           )}
@@ -219,9 +219,9 @@ const ThreatHorizonChart = ({ history = [], predictions = [] }) => {
               cx={point.x}
               cy={point.y}
               r={point.type === 'prediction' ? 2 : 1.5}
-              fill={point.type === 'prediction' ? theme.accent.nebula : theme.accent.aurora}
+              fill={point.type === 'prediction' ? theme.accent.mimosa : theme.accent.aurora}
               style={{
-                filter: `drop-shadow(0 0 3px ${point.type === 'prediction' ? theme.accent.nebula : theme.accent.aurora})`
+                filter: `drop-shadow(0 0 3px ${point.type === 'prediction' ? theme.accent.mimosa : theme.accent.aurora})`
               }}
             >
               <animate
@@ -249,7 +249,7 @@ const ThreatHorizonChart = ({ history = [], predictions = [] }) => {
         }}>
           <span>-60m</span>
           <span>-30m</span>
-          <span style={{ color: theme.accent.solar }}>0</span>
+          <span style={{ color: theme.accent.warning }}>0</span>
           <span>+30m</span>
           <span>+60m</span>
         </div>
@@ -268,7 +268,7 @@ const ThreatHorizonChart = ({ history = [], predictions = [] }) => {
           <span style={{ fontSize: '0.65rem', color: theme.text.dim }}>Historical</span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-          <div style={{ width: 8, height: 8, borderRadius: '50%', background: theme.accent.nebula }} />
+          <div style={{ width: 8, height: 8, borderRadius: '50%', background: theme.accent.mimosa }} />
           <span style={{ fontSize: '0.65rem', color: theme.text.dim }}>Predicted</span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginLeft: 'auto' }}>

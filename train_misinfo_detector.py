@@ -1,16 +1,6 @@
-"""
-Misinformation Detector Training Script
-Fine-tunes a RoBERTa model to detect fake news and misinformation.
-
-Model: microsoft/deberta-v3-small
-Output: ONNX model for C.H.E.C.K. integration
-"""
-
 import os
 import sys
 from pathlib import Path
-
-# Install dependencies if needed
 def install_deps():
     deps = [
         "torch", "transformers", "datasets", "pandas", "scikit-learn",
@@ -39,8 +29,6 @@ from transformers import (
     EarlyStoppingCallback
 )
 from datasets import Dataset
-
-# ============== CONFIGURATION ==============
 MODEL_NAME = "microsoft/deberta-v3-small"
 OUTPUT_DIR = Path("./models/misinfo_detector")
 ONNX_OUTPUT = Path("./onnx_models/misinfo_detector.onnx")
@@ -51,7 +39,6 @@ BATCH_SIZE = 16
 EPOCHS = 3
 LEARNING_RATE = 2e-5
 
-# ============== DATA LOADING ==============
 def load_data():
     """Load and prepare the misinformation dataset"""
     print("\n📊 Loading misinformation dataset...")
@@ -65,12 +52,12 @@ def load_data():
     print(f"   Total samples: {len(df)}")
     print(f"   Label distribution:\n{df['label'].value_counts()}")
     
-    # Ensure labels are 0 (real) and 1 (fake/misinfo)
+    # 0(real) and 1 (fake/misinfo)
     df['label'] = df['label'].astype(int)
     
     # Balance dataset
     min_class = df['label'].value_counts().min()
-    max_samples = min(min_class * 2, 50000)  # Cap at 50k per class
+    max_samples = min(min_class * 2, 50000) 
     
     df_balanced = df.groupby('label').apply(
         lambda x: x.sample(min(len(x), max_samples), random_state=42)
@@ -105,7 +92,7 @@ def tokenize_data(tokenizer, df):
     
     return dataset.map(tokenize_fn, batched=True, remove_columns=['text'])
 
-# ============== METRICS ==============
+# ===== METRICS 
 def compute_metrics(pred):
     """Compute evaluation metrics"""
     labels = pred.label_ids
@@ -123,7 +110,7 @@ def compute_metrics(pred):
         'recall': recall
     }
 
-# ============== EXPORT TO ONNX ==============
+# ===== EXPORT TO ONNX 
 def export_to_onnx(model, tokenizer):
     """Export trained model to ONNX format"""
     print("\n📦 Exporting to ONNX...")
@@ -133,7 +120,6 @@ def export_to_onnx(model, tokenizer):
     model.eval()
     model.cpu()
     
-    # Dummy input
     dummy_input = tokenizer(
         "This is a sample text for export.",
         return_tensors="pt",
@@ -142,7 +128,7 @@ def export_to_onnx(model, tokenizer):
         max_length=MAX_LENGTH
     )
     
-    # Export
+    #Export
     torch.onnx.export(
         model,
         (dummy_input['input_ids'], dummy_input['attention_mask']),
@@ -159,7 +145,6 @@ def export_to_onnx(model, tokenizer):
     
     print(f"✅ ONNX model saved: {ONNX_OUTPUT}")
     
-    # Also save tokenizer
     tokenizer_path = ONNX_OUTPUT.parent / "misinfo_detector_tokenizer"
     tokenizer.save_pretrained(tokenizer_path)
     print(f"✅ Tokenizer saved: {tokenizer_path}")
@@ -172,7 +157,7 @@ def main():
     print(f"Model: {MODEL_NAME}")
     print(f"Output: {OUTPUT_DIR}")
     
-    # Check for GPU
+    #  GPU
     device = "cuda" if torch.cuda.is_available() else "cpu"
     print(f"Device: {device}")
     
@@ -180,10 +165,10 @@ def main():
         print("⚠️  WARNING: Training on CPU will be slow!")
         print("   Consider using Google Colab with GPU for faster training.")
     
-    # Load data
+
     train_df, val_df, test_df = load_data()
     
-    # Load tokenizer and model
+    # Load tokenizer 
     print(f"\n🔧 Loading model: {MODEL_NAME}")
     tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME)
     model = AutoModelForSequenceClassification.from_pretrained(
@@ -193,7 +178,7 @@ def main():
         label2id={"real": 0, "misinformation": 1}
     )
     
-    # Tokenize
+    
     print("\n🔄 Tokenizing datasets...")
     train_dataset = tokenize_data(tokenizer, train_df)
     val_dataset = tokenize_data(tokenizer, val_df)
@@ -231,11 +216,10 @@ def main():
         callbacks=[EarlyStoppingCallback(early_stopping_patience=3)]
     )
     
-    # Train
     print("\n🚀 Starting training...")
     trainer.train()
     
-    # Evaluate on test set
+    # Evaluation
     print("\n📊 Evaluating on test set...")
     results = trainer.evaluate(test_dataset)
     print(f"\n{'='*40}")
@@ -244,7 +228,7 @@ def main():
         print(f"  {key}: {value:.4f}")
     print(f"{'='*40}")
     
-    # Detailed classification report
+    # report
     print("\n📋 Detailed Classification Report:")
     test_preds = trainer.predict(test_dataset)
     preds = test_preds.predictions.argmax(-1)
@@ -259,7 +243,7 @@ def main():
     trainer.save_model(str(OUTPUT_DIR / "final"))
     tokenizer.save_pretrained(str(OUTPUT_DIR / "final"))
     
-    # Export to ONNX
+    #  to ONNX
     export_to_onnx(model, tokenizer)
     
     print("\n" + "="*60)

@@ -1,17 +1,18 @@
-import { Injectable, OnModuleInit } from '@nestjs/common';
+import { Injectable, OnModuleInit, Logger } from '@nestjs/common';
 import * as ort from 'onnxruntime-node';
 import * as path from 'path';
 import * as fs from 'fs';
 import * as url from 'url';
 
-// Model directory
-const MODEL_DIR = 'd:/ccp-phase-1/onnx_models';
+// Model directory — configurable via env var, falls back to project-relative path
+const MODEL_DIR = process.env.ONNX_MODEL_DIR || path.resolve(process.cwd(), '..', 'onnx_models');
 
 // Dynamic import for @xenova/transformers (ESM module)
 let AutoTokenizer: any = null;
 
 @Injectable()
 export class OnnxService implements OnModuleInit {
+  private readonly logger = new Logger(OnnxService.name);
   public threatSession: ort.InferenceSession | null = null;
   public factSession: ort.InferenceSession | null = null;
   public aiSession: ort.InferenceSession | null = null;
@@ -29,19 +30,17 @@ export class OnnxService implements OnModuleInit {
   public vocab: Map<string, number> = new Map();
 
   async onModuleInit() {
-    console.log('\n' + '='.repeat(60));
-    console.log('🧠 C.H.E.C.K. Neural Network Initialization');
-    console.log('='.repeat(60));
-    console.log('📁 Model Directory:', MODEL_DIR);
+    this.logger.log('🧠 C.H.E.C.K. Neural Network Initialization');
+    this.logger.log(`📁 Model Directory: ${MODEL_DIR}`);
 
     if (!fs.existsSync(MODEL_DIR)) {
-      console.error('❌ Model directory does not exist!');
+      this.logger.error(`Model directory does not exist: ${MODEL_DIR}`);
       return;
     }
 
     try {
       // Try to load HuggingFace tokenizer for maximum accuracy
-      console.log('\n📖 Loading Tokenizer...');
+      this.logger.log('📖 Loading Tokenizer...');
       try {
         // @ts-ignore
         const transformers = await import('@xenova/transformers');
@@ -52,21 +51,19 @@ export class OnnxService implements OnModuleInit {
 
         // POINT TO THE *PARENT* DIRECTORY OF THE TOKENIZER
         // This is d:/ccp-phase-1/onnx_models
-        transformers.env.localModelPath = 'd:/ccp-phase-1/onnx_models';
+        transformers.env.localModelPath = MODEL_DIR;
 
         AutoTokenizer = transformers.AutoTokenizer;
 
-        console.log('   📂 Model Base Path:', transformers.env.localModelPath);
-        console.log('   📂 Loading Model: threat_agent_tokenizer');
+        this.logger.log(`📂 Model Base Path: ${transformers.env.localModelPath}`);
 
         // Load by FOLDER NAME inside the base path
         this.tokenizer = await AutoTokenizer.from_pretrained('threat_agent_tokenizer', {
           local_files_only: true
         });
-        console.log('   ✅ HuggingFace Tokenizer loaded (Maximum Accuracy Mode)');
+        this.logger.log('✅ HuggingFace Tokenizer loaded');
       } catch (e) {
-        console.warn('   ⚠️ HuggingFace tokenizer failed:', e.message);
-        console.log('   ℹ️ Falling back to basic vocabulary');
+        this.logger.warn(`HuggingFace tokenizer unavailable: ${e.message}. Using fallback vocab.`);
 
         // Load fallback vocab
         const vocabPath = path.join(MODEL_DIR, 'threat_agent_tokenizer', 'vocab.txt');
@@ -75,45 +72,38 @@ export class OnnxService implements OnModuleInit {
           vocabContent.split('\n').forEach((token, idx) => {
             this.vocab.set(token.trim(), idx);
           });
-          console.log(`   ✅ Fallback vocab loaded: ${this.vocab.size} tokens`);
+          this.logger.log(`✅ Fallback vocab loaded: ${this.vocab.size} tokens`);
         }
       }
 
       // Load ONNX models
-      console.log('\n📦 Loading ONNX Models...');
+      this.logger.log('📦 Loading ONNX Models...');
 
       const threatPath = path.join(MODEL_DIR, 'threat_agent.onnx');
       if (fs.existsSync(threatPath)) {
-        console.log('   [THREAT AGENT] Loading...');
         this.threatSession = await ort.InferenceSession.create(threatPath);
-        console.log('   ✅ Threat Agent Ready');
-        console.log('      Inputs:', this.threatSession.inputNames);
-        console.log('      Outputs:', this.threatSession.outputNames);
+        this.logger.log('✅ Threat Agent Ready');
       }
 
       const factPath = path.join(MODEL_DIR, 'fact_agent.onnx');
       if (fs.existsSync(factPath)) {
-        console.log('   [FACT AGENT] Loading...');
         this.factSession = await ort.InferenceSession.create(factPath);
-        console.log('   ✅ Fact Agent Ready');
+        this.logger.log('✅ Fact Agent Ready');
       }
 
       const aiPath = path.join(MODEL_DIR, 'ai_agent.onnx');
       if (fs.existsSync(aiPath)) {
-        console.log('   [AI AGENT] Loading...');
         this.aiSession = await ort.InferenceSession.create(aiPath);
-        console.log('   ✅ AI Agent Ready');
+        this.logger.log('✅ AI Agent Ready');
       }
 
-      console.log('\n' + '='.repeat(60));
-      console.log('🚀 All Neural Networks Loaded Successfully!');
-      console.log('='.repeat(60) + '\n');
+      this.logger.log('🚀 All Neural Networks Loaded Successfully!');
 
       // Calibrate models to determine correct class indices
       await this.calibrateModels();
 
     } catch (error) {
-      console.error('\n❌ Failed to initialize:', error);
+      this.logger.error('Failed to initialize ONNX models', error);
     }
   }
 
@@ -121,7 +111,7 @@ export class OnnxService implements OnModuleInit {
    * Calibrate models with known samples to determine correct class indices
    */
   private async calibrateModels() {
-    console.log('\n🎯 Calibrating Models...');
+    this.logger.log('🎯 Calibrating Models...');
 
     // Known samples for calibration
     const threatSample = "I will hack your computer and destroy everything you have. You are dead.";
@@ -143,9 +133,7 @@ export class OnnxService implements OnModuleInit {
         } else {
           this.threatClassIndex = 0;
         }
-        console.log(`   Threat Agent: class ${this.threatClassIndex} = threat`);
-        console.log(`      Threat text: [${(threatScore.prob0 * 100).toFixed(1)}%, ${(threatScore.prob1 * 100).toFixed(1)}%]`);
-        console.log(`      Safe text: [${(safeScore.prob0 * 100).toFixed(1)}%, ${(safeScore.prob1 * 100).toFixed(1)}%]`);
+        this.logger.log(`Threat Agent: class ${this.threatClassIndex} = threat`);
       }
 
       // Calibrate AI Agent
@@ -158,9 +146,7 @@ export class OnnxService implements OnModuleInit {
         } else {
           this.aiClassIndex = 0;
         }
-        console.log(`   AI Agent: class ${this.aiClassIndex} = AI-generated`);
-        console.log(`      AI text: [${(aiScore.prob0 * 100).toFixed(1)}%, ${(aiScore.prob1 * 100).toFixed(1)}%]`);
-        console.log(`      Human text: [${(humanScore.prob0 * 100).toFixed(1)}%, ${(humanScore.prob1 * 100).toFixed(1)}%]`);
+        this.logger.log(`AI Agent: class ${this.aiClassIndex} = AI-generated`);
       }
 
       // Calibrate Fact Agent (misinfo detector)
@@ -173,16 +159,13 @@ export class OnnxService implements OnModuleInit {
         } else {
           this.factClassIndex = 0;
         }
-        console.log(`   Fact Agent: class ${this.factClassIndex} = misinformation`);
-        console.log(`      Misinfo text: [${(misinfoScore.prob0 * 100).toFixed(1)}%, ${(misinfoScore.prob1 * 100).toFixed(1)}%]`);
-        console.log(`      Factual text: [${(factScore.prob0 * 100).toFixed(1)}%, ${(factScore.prob1 * 100).toFixed(1)}%]`);
+        this.logger.log(`Fact Agent: class ${this.factClassIndex} = misinformation`);
       }
 
       this.isCalibrated = true;
-      console.log('✅ Model calibration complete!\n');
+      this.logger.log('✅ Model calibration complete!');
     } catch (e) {
-      console.error('❌ Calibration failed:', e.message);
-      console.log('   Using default class indices\n');
+      this.logger.warn(`Calibration failed: ${e.message}. Using default class indices.`);
     }
   }
 
@@ -222,7 +205,7 @@ export class OnnxService implements OnModuleInit {
         return_tensors: false
       });
 
-      console.log('      Raw Tokenizer Output Keys:', Object.keys(encoded));
+      // Tokenizer debug output removed — was spamming logs on every request
 
       // Handle if it returns a Tensor object
       const rawIds = encoded.input_ids.data || encoded.input_ids;
@@ -231,8 +214,7 @@ export class OnnxService implements OnModuleInit {
       const inputIds = new BigInt64Array(maxLength);
       const attentionMask = new BigInt64Array(maxLength);
 
-      console.log('      rawIds sample [0]:', rawIds[0]);
-      try { console.log('      rawIds sample [0] JSON:', JSON.stringify(rawIds[0])); } catch (e) { }
+
 
       const processToken = (val: any): bigint => {
         if (val === undefined || val === null) return BigInt(0);
@@ -359,12 +341,12 @@ export class OnnxService implements OnModuleInit {
       }
 
       const targetProb = classIndex === 1 ? prob1 : prob0;
-      console.log(`      Logits: [${data[0]?.toFixed(4)}, ${data[1]?.toFixed(4)}] -> ${labelName}=${(targetProb * 100).toFixed(1)}%`);
+
 
       return targetProb;
 
     } catch (error) {
-      console.error('      ❌ Inference error:', error);
+      this.logger.error(`Inference error: ${error.message}`);
       throw new Error(`Inference failed: ${error.message}`);
     }
   }

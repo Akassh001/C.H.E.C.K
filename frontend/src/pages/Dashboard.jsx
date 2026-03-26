@@ -192,6 +192,8 @@ const Dashboard = () => {
   const [recentScans, setRecentScans] = useState([]);
   const [timeline, setTimeline] = useState([]);
   const [workerStatus, setWorkerStatus] = useState({ running: false });
+  const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState(null);
 
   // Fetch Real Data
   useEffect(() => {
@@ -210,13 +212,17 @@ const Dashboard = () => {
         if (timelineRes.data) setTimeline(timelineRes.data);
         if (recentRes.data) setRecentScans(recentRes.data);
         if (workerRes && workerRes.data) setWorkerStatus(workerRes.data);
+        setFetchError(null);
       } catch (error) {
         console.error("Dashboard data fetch failed:", error);
+        setFetchError(error.message || 'Failed to connect to backend');
+      } finally {
+        setLoading(false);
       }
     };
 
     fetchData();
-    const interval = setInterval(fetchData, 5000); // Poll every 5s for live feel
+    const interval = setInterval(fetchData, 5000);
     return () => clearInterval(interval);
   }, []);
 
@@ -245,16 +251,34 @@ const Dashboard = () => {
 
       <style>{keyframes}</style>
 
+      {/* Connection status banner — non-blocking */}
+      {fetchError && (
+        <div style={{
+          padding: '10px 16px',
+          background: 'rgba(239, 68, 68, 0.1)',
+          border: '1px solid rgba(239, 68, 68, 0.3)',
+          borderRadius: '8px',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '10px',
+          fontSize: '0.8rem',
+          color: '#ef4444',
+        }}>
+          <AlertTriangle size={16} />
+          <span>Backend unreachable — showing cached data. Auto-retrying every 5s...</span>
+        </div>
+      )}
+
       {/* HEADER */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '20px' }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '8px' }}>
-            <div style={{ padding: '4px 12px', background: theme.accent.mimosa, borderRadius: '4px', fontSize: '0.6rem', fontWeight: 800, color: '#000' }}>
+            <div style={{ padding: '4px 12px', background: theme.accent.primary, borderRadius: '4px', fontSize: '0.6rem', fontWeight: 800, color: '#030014' }}>
               DEFCON 3 • ACTIVE
             </div>
           </div>
-          <h1 style={{ fontSize: '2.5rem', fontWeight: 900, fontFamily: "'Orbitron', sans-serif", margin: 0, textShadow: '0 0 20px rgba(99, 102, 241, 0.5)' }}>
-            <span style={{ color: theme.accent.aurora }}>COMMAND</span> CENTER
+          <h1 style={{ fontSize: '2.5rem', fontWeight: 900, fontFamily: "'Orbitron', sans-serif", margin: 0, textShadow: '0 0 30px rgba(0, 240, 255, 0.4)' }}>
+            <span style={{ color: theme.accent.primary }}>COMMAND</span> CENTER
           </h1>
         </div>
         <ClockWidget />
@@ -270,13 +294,9 @@ const Dashboard = () => {
         <MetricCard value={stats?.critical_threats} label="ACTIVE THREATS" icon={ShieldAlert} color={theme.accent.ember} type="threats" subtitle="CRITICAL SELECTIONS" />
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '24px' }}>
+      {/* ROW 2: Dark Web & Network Risk */}
+      <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '24px', height: '420px', marginBottom: '24px' }}>
         <DarkWebMonitor />
-      </div>
-
-      {/* ROW 3: Threat Map & Network Risk */}
-      <div style={{ height: '400px' }}>
-        {/* Network Risk Gauge - (HyperCube Nexus) */}
         <HyperCubeRiskNexus riskLevel={stats?.average_risk ? stats.average_risk * 100 : 26} />
       </div>
 

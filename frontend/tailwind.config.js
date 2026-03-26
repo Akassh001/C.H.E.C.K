@@ -14,7 +14,10 @@ export default {
       colors: {
         'neon-purple': '#a855f7',
         'neon-blue': '#3b82f6',
-        'dark-bg': '#050510',
+        'cyber-cyan': '#00f0ff',
+        'dark-bg': '#030014',
+        'dark-surface': '#0a0f1e',
+        'dark-elevated': '#111827',
       },
       animation: {
         spotlight: "spotlight 2s ease .75s 1 forwards",

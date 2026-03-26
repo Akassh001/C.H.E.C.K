@@ -29,6 +29,13 @@ import { ScraperService } from './services/scraper.service';
 // Chronos Imports
 import { ChronosService } from './services/chronos.service';
 import { ChronosController } from './services/chronos.controller';
+import { ShadowIdService } from './services/shadow-id.service';
+import { ReportService } from './services/report.service';
+import { ReportController } from './controllers/report.controller';
+import { GenomeService } from './services/genome.service';
+import { GenomeController } from './controllers/genome.controller';
+import { NemesisService } from './services/nemesis.service';
+import { NemesisController } from './controllers/nemesis.controller';
 
 import { NexusGateway } from './services/nexus.gateway';
 import * as dotenv from 'dotenv';
@@ -43,7 +50,10 @@ dotenv.config({ path: path.resolve(process.cwd(), '.env') });
     AppController,
     ChannelsController,
     GraphController,
-    ChronosController
+    ChronosController,
+    ReportController,
+    GenomeController,
+    NemesisController,
   ],
   providers: [
     // Supabase - Primary Database
@@ -74,13 +84,17 @@ dotenv.config({ path: path.resolve(process.cwd(), '.env') });
     // Advanced Features
     NexusGateway,
     ChronosService,
+    ShadowIdService,
     NetworkAnalyticsService,
+    ReportService,
+    GenomeService,
 
     // Config
     AppConfigService,
     GraphService,
     WorkerService,
     ScraperService,
+    NemesisService,
   ],
 })
 export class AppModule { }
