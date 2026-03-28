@@ -25,7 +25,11 @@ async function bootstrap() {
 
   // Enable CORS for frontend (including WebSocket)
   app.enableCors({
-    origin: '*', // Restrict this in production!
+    origin: [
+      'https://check-neon-omega.vercel.app',
+      'http://localhost:5173',
+      'http://localhost:3000',
+    ],
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
     credentials: true,
   });

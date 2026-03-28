@@ -17,7 +17,11 @@ import { ChronosService } from './chronos.service';
  */
 @WebSocketGateway({
   cors: {
-    origin: '*',
+    origin: [
+      'https://check-neon-omega.vercel.app',
+      'http://localhost:5173',
+      'http://localhost:3000',
+    ],
   },
   namespace: '/nexus',
 })

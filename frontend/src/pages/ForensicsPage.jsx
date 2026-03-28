@@ -25,7 +25,8 @@ const ForensicsPage = () => {
 
   // Initialize WebSocket connection
   useEffect(() => {
-    const newSocket = io('http://localhost:8000/nexus');
+    const wsUrl = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:3001';
+    const newSocket = io(`${wsUrl}/nexus`);
 
     newSocket.on('nexus:connected', (data) => {
       setConnectionStatus('online');

@@ -88,8 +88,8 @@
     "hash": "3e145363f0f1f707b120e9f6b5323d01c41d6fe052c0e82b7f6220cac52b5a5e",
     "text_snippet": "if you click this link you will get a free iphone",
     "first_seen": "2026-02-19T19:23:54.446Z",
-    "last_seen": "2026-03-20T09:09:19.601Z",
-    "count": 6,
+    "last_seen": "2026-03-27T04:01:10.275Z",
+    "count": 10,
     "source_channels": [
       "unknown"
     ],
@@ -123,6 +123,174 @@
     ],
     "tags": [
       "Low Risk"
+    ]
+  },
+  {
+    "id": "THREAT-8A014F05",
+    "hash": "6a1d6edbe1783886bb018bc8e1b19f114a754203dd488b483e7699fea2a2b144",
+    "text_snippet": "**Donald Trump will 'unleash hell' if Iran doesn't make peace deal, White House says**\n \n [[Read Full](https://www.euronews.com/2026/03/25/donald-trump-will-unleash-hell-if-iran-doesnt-make-peace-deal-white-house-says) [A](https://t.me/WorldNews)[rticle]](https://www.euronews.com/2026/03/25/donald-trump-will-unleash-hell-if-iran-doesnt-make-peace-deal-white-house-says) \n \n@WorldNews #Iran #Trump #WorldNews",
+    "first_seen": "2026-03-27T03:48:05.817Z",
+    "last_seen": "2026-03-27T03:48:05.817Z",
+    "count": 1,
+    "source_channels": [
+      "unknown"
+    ],
+    "tags": [
+      "Low Risk"
+    ]
+  },
+  {
+    "id": "THREAT-40EC5A45",
+    "hash": "4631cc40e6fa7e6590ccd1501ef45d73f10d4f8398779cc2ca4f9832f4c6f38d",
+    "text_snippet": "🚨 Coruna turns a 2023 #iOS espionage exploit into a broader attack kit.\n\nKaspersky confirms it reuses and evolves the Triangulation kernel exploit, now updated for newer chips and iOS versions and still actively maintained.\n\nNow bundled into 23 exploits across 5 chains and used beyond targeted ops, it shows #iPhone exploitation is scaling.\n\n🔗 How Coruna evolved and is being deployed → https://thehackernews.com/2026/03/coruna-ios-kit-reuses-2023.html",
+    "first_seen": "2026-03-27T03:50:39.868Z",
+    "last_seen": "2026-03-27T03:50:39.868Z",
+    "count": 1,
+    "source_channels": [
+      "unknown"
+    ],
+    "tags": [
+      "Violence/Hate"
+    ]
+  },
+  {
+    "id": "THREAT-F38B9729",
+    "hash": "cbe34eb2b5c6658005f86da20381dffdb6f06c5a07506accedfa40f8da2d9974",
+    "text_snippet": "ThreatsDay Bulletin: quick hits from a very busy week...\n\n🔐 PQC push\n🤖 AI bug finds\n💿 Pirated backdoors\n🧩 Wallet drainer\n📱 Firmware backdoor\n🎣 Phish kits rebound\n📅 RMM via invites\n🧠 Fileless stealer\n📦 npm key theft\n📊 Ranking bug abuse\n🖥️ MSSQL scanner\n📄 Forms malware\n💬 Web3 RAT lures\n☎️ Cloud fraud phones\n🌐 IIS outdated\n📷 CCTV abuse\n🔀 TDS scams\n💻 PS ransomware\n🕵️ NK op exposed\n🧬 Polyfill link\n⚖️ Case dismissed\n🔓 Password powers\n📱 Android RAT\n\n🔗 Full roundup → https://thehackernews.com/2026/03/threatsday-bulletin-pqc-push-ai-vuln.html",
+    "first_seen": "2026-03-27T03:50:41.724Z",
+    "last_seen": "2026-03-27T03:50:41.724Z",
+    "count": 1,
+    "source_channels": [
+      "unknown"
+    ],
+    "tags": [
+      "Scam/Phishing"
+    ]
+  },
+  {
+    "id": "THREAT-3B3CB99D",
+    "hash": "c7aa162f31a224939c2b63c8ef139db3a66742d9d43f2db0a27706a6ba4fa906",
+    "text_snippet": "GlassWorm now delivers a multi-stage malware chain via malicious packages and hijacked accounts.\n\nIt hides C2 in Solana memos, installs a fake Google Docs Chrome extension, and steals cookies, sessions, and crypto wallet data, with added hardware wallet phishing.\n\n🔗 Read → https://thehackernews.com/2026/03/glassworm-malware-uses-solana-dead.html",
+    "first_seen": "2026-03-27T03:50:50.484Z",
+    "last_seen": "2026-03-27T03:50:50.484Z",
+    "count": 1,
+    "source_channels": [
+      "unknown"
+    ],
+    "tags": [
+      "Scam/Phishing"
+    ]
+  },
+  {
+    "id": "THREAT-CE969E24",
+    "hash": "d1931f8ae3c9acc97c9d446aaf21958fdc319a5dd23b0e2e372f8a1cf9b84510",
+    "text_snippet": "🛑 A device code phishing campaign is hitting 340+ Microsoft 365 orgs using OAuth abuse.\n\nVictims enter codes on real Microsoft pages, generating access and refresh tokens attackers reuse—even after password resets.\n\n🔗 Read → https://thehackernews.com/2026/03/device-code-phishing-hits-340-microsoft.html",
+    "first_seen": "2026-03-27T03:50:56.718Z",
+    "last_seen": "2026-03-27T03:50:56.718Z",
+    "count": 1,
+    "source_channels": [
+      "unknown"
+    ],
+    "tags": [
+      "Violence/Hate"
+    ]
+  },
+  {
+    "id": "THREAT-3839A9D4",
+    "hash": "09642d7813ce6a3c2403ef666482e0ecbcac63aa4f211be9c63aabdbb8b4a288",
+    "text_snippet": "Universities run complex identity systems.\n\nAs Robert Kraczek (@OneIdentity) explains, high turnover and hybrid AD + Entra ID gaps leave orphaned accounts and excess access that attackers exploit.\n\n🔗 Where higher ed identity security breaks down → https://thehackernews.com/expert-insights/2026/03/why-institutions-of-higher-education.html",
+    "first_seen": "2026-03-27T03:50:58.339Z",
+    "last_seen": "2026-03-27T03:50:58.339Z",
+    "count": 1,
+    "source_channels": [
+      "unknown"
+    ],
+    "tags": [
+      "Violence/Hate"
+    ]
+  },
+  {
+    "id": "THREAT-617E70F5",
+    "hash": "3360d6f042537e34c326caac48c84ad9af399747756dbcf6fef42c6a2ee88d89",
+    "text_snippet": "🚨 Attackers are abusing npm and GitHub to deliver malware disguised as dev tools.\n\nSudo password phishing during install triggers a multi-stage chain that deploys a RAT, stealing crypto wallets, credentials, SSH keys, and tokens.\n\n🔗 Read → https://thehackernews.com/2026/03/ghost-campaign-uses-7-npm-packages-to.html",
+    "first_seen": "2026-03-27T03:51:02.848Z",
+    "last_seen": "2026-03-27T03:51:02.848Z",
+    "count": 1,
+    "source_channels": [
+      "unknown"
+    ],
+    "tags": [
+      "Violence/Hate"
+    ]
+  },
+  {
+    "id": "THREAT-38B71C90",
+    "hash": "cb2934e2a1ebecfcc4b11969f89be0522efb7e1194d118b958104473f7694eb8",
+    "text_snippet": "Biggest security stories this week 👇\n\n🔥 Trivy backdoor — CI/CD worm\n🤖 4 DDoS botnets down\n📱 iOS DarkSword — 6 vulns\n🦠 Android malware in IPTV apps\n🔓 Cisco FMC 0-day exploited\n⚡ Langflow RCE in 20h\n🕵️ FBI buys location data\n🌐 WhatsApp testing usernames\n🐻 APT28 toolkit leak\n💀 373K domains seized\n🎯 Phishing hits Pakistan energy\n🧠 VoidStealer bypasses Chrome ABE\n💰 Beast ransomware leak\n📦 Malicious npm account hijack\n🎣 OpenClaw devs crypto phishing\n🇨🇳 China PQC standards\n🚨 25+ critical CVEs exploited\n\nFull cybersecurity recap → https://thehackernews.com/2026/03/weekly-recap-cicd-backdoor-fbi-buys.html",
+    "first_seen": "2026-03-27T03:51:24.358Z",
+    "last_seen": "2026-03-27T03:51:24.358Z",
+    "count": 1,
+    "source_channels": [
+      "unknown"
+    ],
+    "tags": [
+      "Scam/Phishing"
+    ]
+  },
+  {
+    "id": "THREAT-24EA66D0",
+    "hash": "a1f1f7583e2a75b45f17cf4bed680897947c596f01c94ce9c889e40a5c1e517d",
+    "text_snippet": "⚠️ Attackers are exploiting a CVSS 10.0 auth bypass in Quest KACE SMA to hijack admin accounts.\n\nArctic Wolf observed attacks on unpatched, internet-exposed systems, with payloads delivered via curl and persistence set through registry changes.\n\n🔗 From initial access to full domain control chain → https://thehackernews.com/2026/03/hackers-exploit-cve-2025-32975-cvss-100.html",
+    "first_seen": "2026-03-27T03:51:29.632Z",
+    "last_seen": "2026-03-27T03:51:29.632Z",
+    "count": 1,
+    "source_channels": [
+      "unknown"
+    ],
+    "tags": [
+      "Violence/Hate"
+    ]
+  },
+  {
+    "id": "THREAT-B07AD9B1",
+    "hash": "f614e4a16db225098d82cc9e212d6cfe713f9075d2c41133d3f8a0657146ca1f",
+    "text_snippet": "⚠️ CISA & FBI warn Russian intel is hijacking Signal/WhatsApp via fake “Signal Support” scams.\n\nShare a code or scan a QR, and attackers gain full account access or takeover—then impersonate you to spread more phishing.\n\n🔗 Attack methods explained → https://thehackernews.com/2026/03/fbi-warns-russian-hackers-target-signal.html",
+    "first_seen": "2026-03-27T03:51:31.420Z",
+    "last_seen": "2026-03-27T03:51:31.420Z",
+    "count": 1,
+    "source_channels": [
+      "unknown"
+    ],
+    "tags": [
+      "Violence/Hate"
+    ]
+  },
+  {
+    "id": "THREAT-FE13634C",
+    "hash": "450473be068b84dce352138398e315e9ee147ee2d94ea14161fd219c5e2a59b4",
+    "text_snippet": "AI is making cyber attacks look normal. Phishing and malware now act like real users, not obvious threats.\n\nThat breaks rule-based and signature defenses. Attackers use valid logins and stay within limits. Security now shifts to identity and real-time context.\n\n🔗 How AI attacks bypass detection and what replaces it → https://thehackernews.com/2026/03/the-importance-of-behavioral-analytics.html",
+    "first_seen": "2026-03-27T03:51:48.452Z",
+    "last_seen": "2026-03-27T03:51:48.452Z",
+    "count": 1,
+    "source_channels": [
+      "unknown"
+    ],
+    "tags": [
+      "Violence/Hate"
+    ]
+  },
+  {
+    "id": "THREAT-C98AA6FB",
+    "hash": "46f608618fef3eb05a6abc84f0195450e6ee4c231fc666e0514d86bf1662c7f4",
+    "text_snippet": "🔥 54 EDR killers now use BYOVD, abusing 34 signed drivers to reach kernel access.\n\nRansomware operators deploy them first to disable defenses, not evade detection inside the encryptor. Evasion has moved out—into dedicated tools built to break EDR reliably.\n\n🔗 Tools, tactics, and defensive gaps explained → https://thehackernews.com/2026/03/54-edr-killers-use-byovd-to-exploit-34.html",
+    "first_seen": "2026-03-27T03:51:59.358Z",
+    "last_seen": "2026-03-27T03:51:59.358Z",
+    "count": 1,
+    "source_channels": [
+      "unknown"
+    ],
+    "tags": [
+      "Violence/Hate"
     ]
   }
 ]

@@ -11,7 +11,8 @@ export class SupabaseService implements OnModuleInit {
     const supabaseKey = process.env.SUPABASE_ANON_KEY;
 
     if (!supabaseUrl || !supabaseKey) {
-      throw new Error('Missing SUPABASE_URL or SUPABASE_ANON_KEY in environment variables');
+      this.logger.warn('⚠️ Missing SUPABASE_URL or SUPABASE_ANON_KEY — database features disabled');
+      return;
     }
 
     this.supabase = createClient(supabaseUrl, supabaseKey, {
