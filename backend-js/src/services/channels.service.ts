@@ -1,12 +1,12 @@
 import { Injectable } from '@nestjs/common';
-import { SupabaseService } from './supabase.service';
+import { PostgresService } from './postgres.service';
 
 @Injectable()
 export class ChannelsService {
-  constructor(private supabase: SupabaseService) { }
+  constructor(private db: PostgresService) { }
 
   async findAll() {
-    return this.supabase.getChannels();
+    return this.db.getChannels();
   }
 
   async create(name: string) {
@@ -16,10 +16,10 @@ export class ChannelsService {
       cleanName = `@${cleanName}`;
     }
 
-    return this.supabase.addChannel(cleanName, 'telegram');
+    return this.db.addChannel(cleanName, 'telegram');
   }
 
   async remove(id: string) {
-    return this.supabase.deleteChannel(id);
+    return this.db.deleteChannel(id);
   }
 }

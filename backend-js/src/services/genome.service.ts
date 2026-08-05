@@ -1,5 +1,5 @@
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
-import { SupabaseService } from './supabase.service';
+import { PostgresService } from './postgres.service';
 import * as crypto from 'crypto';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -96,7 +96,7 @@ export class GenomeService implements OnModuleInit {
     manual: 'MAN',
   };
 
-  constructor(private readonly supabase: SupabaseService) { }
+  constructor(private readonly db: PostgresService) { }
 
   onModuleInit() {
     this.loadDatabase();
@@ -609,7 +609,7 @@ export class GenomeService implements OnModuleInit {
    * Process all recent scans and build genome database
    */
   async indexRecentScans(hours: number = 72): Promise<{ indexed: number; families: number }> {
-    const scans = await this.supabase.getRecentScans(500);
+    const scans = await this.db.getRecentScans(500);
     const cutoff = new Date(Date.now() - hours * 3600 * 1000);
 
     let indexed = 0;

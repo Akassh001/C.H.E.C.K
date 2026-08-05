@@ -65,8 +65,6 @@ export class ThreatService {
     const aiLoaded = !!this.onnxService.aiSession;
     const vocabSize = this.onnxService.vocab.size;
 
-    const hasModels = threatLoaded && factLoaded && aiLoaded;
-
     // ---------------------------------------------------------
     // 0. SHADOW ID CHECK (Deterministic Recidivism)
     // ---------------------------------------------------------
@@ -106,73 +104,68 @@ export class ThreatService {
     let threatScore = 0;
     let factScore = 0.5;
     let aiScore = 0;
-    let modelUsed = 'Heuristic-Fallback';
 
-    // [omitted existing logic for brevity...]
+    // Each sub-model runs independently: ONNX if its session loaded, heuristic
+    // otherwise. This lets a partial model set (e.g. threat+fact but not ai)
+    // still get real inference where available, instead of an all-or-nothing gate.
+    const fallback = this.heuristicAnalysis(text);
+    const usedParts: string[] = [];
 
-    // START OF REPLACEMENT FOR EXISTING LOGIC BLOCK
-    if (hasModels) {
-      this.logger.debug('Running ONNX inference...');
-      modelUsed = 'ONNX-Neural-Ensemble-V1';
-
-      try {
-        // Threat Detection (using calibrated class index)
-        this.logger.debug('[1/3] Threat Agent...');
-        threatScore = await this.onnxService.runInference(
-          this.onnxService.threatSession!,
-          text,
-          'threat'
-        );
-
-
-        // Fact Checking (misinfo detection, inverted for trust score)
-        this.logger.debug('[2/3] Fact Agent...');
-        const misinfoScore = await this.onnxService.runInference(
-          this.onnxService.factSession!,
-          text,
-          'fact'
-        );
-        factScore = 1 - misinfoScore; // Invert: low misinfo = high trust
-
-
-        // AI Detection (using calibrated class index)
-        this.logger.debug('[3/3] AI Agent...');
-        aiScore = await this.onnxService.runInference(
-          this.onnxService.aiSession!,
-          text,
-          'ai'
-        );
-
-
-      } catch (error) {
-        this.logger.error(`ONNX inference failed: ${error.message}`);
-        modelUsed = `Heuristic (Error: ${error.message})`;
-        const fallback = this.heuristicAnalysis(text);
+    try {
+      if (threatLoaded) {
+        threatScore = await this.onnxService.runInference(this.onnxService.threatSession!, text, 'threat');
+        usedParts.push('Threat-ONNX');
+      } else {
         threatScore = fallback.threatScore;
-        factScore = fallback.factScore;
-        aiScore = fallback.aiScore;
+        usedParts.push('Threat-Heuristic');
       }
-    } else {
-      this.logger.warn('Models not loaded — using heuristic analysis');
-      const fallback = this.heuristicAnalysis(text);
+    } catch (error) {
+      this.logger.error(`Threat Agent inference failed: ${error.message}`);
       threatScore = fallback.threatScore;
-      factScore = fallback.factScore;
-      aiScore = fallback.aiScore;
+      usedParts.push('Threat-Heuristic(Error)');
     }
+
+    try {
+      if (factLoaded) {
+        const misinfoScore = await this.onnxService.runInference(this.onnxService.factSession!, text, 'fact');
+        factScore = 1 - misinfoScore; // Invert: low misinfo = high trust
+        usedParts.push('Fact-ONNX');
+      } else {
+        factScore = fallback.factScore;
+        usedParts.push('Fact-Heuristic');
+      }
+    } catch (error) {
+      this.logger.error(`Fact Agent inference failed: ${error.message}`);
+      factScore = fallback.factScore;
+      usedParts.push('Fact-Heuristic(Error)');
+    }
+
+    try {
+      if (aiLoaded) {
+        aiScore = await this.onnxService.runInference(this.onnxService.aiSession!, text, 'ai');
+        usedParts.push('AI-ONNX');
+      } else {
+        aiScore = fallback.aiScore;
+        usedParts.push('AI-Heuristic');
+      }
+    } catch (error) {
+      this.logger.error(`AI Agent inference failed: ${error.message}`);
+      aiScore = fallback.aiScore;
+      usedParts.push('AI-Heuristic(Error)');
+    }
+
+    let modelUsed = usedParts.join('+');
 
     // ALWAYS apply heuristic boost for obvious scams (even when ONNX models are used)
     this.logger.debug('Applying heuristic keyword boost...');
-    const heuristicBoost = this.heuristicAnalysis(text);
-    if (heuristicBoost.threatScore > threatScore) {
-
-      threatScore = heuristicBoost.threatScore;
+    if (fallback.threatScore > threatScore) {
+      threatScore = fallback.threatScore;
       modelUsed += ' + Heuristic-Boost';
     }
 
     // ALSO boost factuality if heuristic says text is factual (no misinfo keywords)
-    if (heuristicBoost.factScore > factScore) {
-
-      factScore = heuristicBoost.factScore;
+    if (fallback.factScore > factScore) {
+      factScore = fallback.factScore;
     }
 
     // ---------------------------------------------------------

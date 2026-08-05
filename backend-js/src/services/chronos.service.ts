@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { SupabaseService } from './supabase.service';
+import { PostgresService } from './postgres.service';
 
 export interface NarrativeThread {
   id: string;
@@ -15,10 +15,10 @@ export interface NarrativeThread {
 
 @Injectable()
 export class ChronosService {
-  constructor(private supabase: SupabaseService) { }
+  constructor(private db: PostgresService) { }
 
   async getNarrativeThreads(hours: number = 72): Promise<NarrativeThread[]> {
-    const scans = await this.supabase.getRecentScans(200);
+    const scans = await this.db.getRecentScans(200);
 
     // FALLBACK: Demonstration Data if DB is empty
     if (scans.length === 0) {
@@ -233,7 +233,7 @@ export class ChronosService {
   }
 
   async getTemporalPulse() {
-    const scans = await this.supabase.getRecentScans(100);
+    const scans = await this.db.getRecentScans(100);
     const pulse = scans.reduce((acc: any, scan) => {
       const hour = new Date(scan.timestamp).getHours();
       acc[hour] = (acc[hour] || 0) + scan.risk_score;

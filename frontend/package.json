@@ -12,7 +12,6 @@
   "dependencies": {
     "@splinetool/react-spline": "^2.2.6",
     "@splinetool/runtime": "^1.0.55",
-    "@supabase/supabase-js": "^2.90.1",
     "autoprefixer": "^10.4.17",
     "axios": "^1.13.2",
     "clsx": "^2.1.0",

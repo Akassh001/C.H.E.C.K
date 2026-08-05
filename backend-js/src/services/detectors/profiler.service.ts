@@ -150,5 +150,53 @@ Respond in this exact JSON format only:
       return baseProfile;
     }
   }
+
+  /**
+   * Real Gemini-generated in-character reply for the "interrogation" chat UI.
+   * The persona label is derived from real scan data (risk/AI/emotion scores);
+   * this generates the actual reply text live rather than picking from a
+   * scripted if/else list, so responses are genuinely dynamic.
+   */
+  async interrogate(
+    persona: string,
+    riskScore: number,
+    history: { sender: 'agent' | 'suspect'; text: string }[],
+    message: string,
+  ): Promise<string> {
+    if (!this.model) {
+      return "Interrogation unavailable — Gemini API is not configured on the server.";
+    }
+
+    const transcript = history
+      .map(h => `${h.sender === 'agent' ? 'Investigator' : 'Suspect'}: ${h.text}`)
+      .join('\n');
+
+    const prompt = `You are roleplaying as a suspect being interrogated in a security-threat investigation simulator, for training analysts. Stay fully in character.
+
+PERSONA: ${persona}
+THREAT RISK SCORE: ${riskScore}
+
+Persona guidance:
+- HOSTILE AGITATOR: defiant, ideological, references "the cause" / "the system", never breaks.
+- SYNTHETIC BOT: talks like an automated system, terse, references protocols/objectives, no real emotion.
+- ALARMIST: paranoid, conspiratorial, frightened, sees hidden threats everywhere.
+- PROMOTER: relentlessly upbeat, sales-pitch tone, deflects with "opportunities".
+- UNKNOWN PROFILE: guarded, minimal, evasive.
+
+CONVERSATION SO FAR:
+${transcript || '(none yet)'}
+
+Investigator: ${message}
+
+Reply as the Suspect, in character, 1-3 sentences, no preamble, no meta-commentary about being an AI.`;
+
+    try {
+      const result = await this.model.generateContent(prompt);
+      return result.response.text().trim();
+    } catch (error) {
+      this.logger.error(`[ERROR] Gemini interrogation failed: ${error.message}`);
+      return "...(the connection drops)...";
+    }
+  }
 }
 

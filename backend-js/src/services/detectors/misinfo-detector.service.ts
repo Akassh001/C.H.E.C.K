@@ -2,7 +2,16 @@ import { Injectable, OnModuleInit } from '@nestjs/common';
 import * as ort from 'onnxruntime-node';
 import * as path from 'path';
 import * as fs from 'fs';
-import { AutoTokenizer, env } from '@xenova/transformers';
+
+// NOTE: this model's tokenizer (DeBERTa/SentencePiece, tokenizer.json only,
+// no vocab.txt) previously loaded via @xenova/transformers. That package is
+// intentionally not used anywhere in this app: importing it — even without
+// calling it — corrupts onnxruntime-node's global execution environment and
+// crashes the process on the first real session.run() (see
+// wordpiece-tokenizer.ts). Since misinfo_detector.onnx isn't present in this
+// repo either, this service currently always runs in heuristic mode; wiring
+// up a real SentencePiece-compatible tokenizer is future work if that model
+// is ever added.
 
 /**
  * Misinformation Detector Service
@@ -161,23 +170,12 @@ export class MisinfoDetectorService implements OnModuleInit {
         console.log('⚠️ Misinformation Detector model not found, using heuristics');
       }
 
-      // Load Tokenizer
-      // Configure local model path for Xenova
-      env.localModelPath = path.join(process.cwd(), '../onnx_models');
-      env.allowRemoteModels = false; // Force local only
-
-      const fullTokenizerPath = path.join(env.localModelPath, this.TOKENIZER_DIR);
-
+      // Tokenizer intentionally not loaded — see note at top of file.
+      // this.session will also be null (no misinfo_detector.onnx present), so
+      // methods below correctly fall back to heuristicAnalysis().
+      const fullTokenizerPath = path.join(process.cwd(), '../onnx_models', this.TOKENIZER_DIR);
       if (fs.existsSync(fullTokenizerPath)) {
-        console.log('📖 Loading Misinfo Detector Tokenizer...');
-
-        // Pass the folder name relative to env.localModelPath
-        this.tokenizer = await AutoTokenizer.from_pretrained(this.TOKENIZER_DIR, {
-          local_files_only: true
-        });
-        console.log('✅ Misinfo Detector Tokenizer loaded');
-      } else {
-        console.log(`⚠️ Tokenizer directory not found at ${fullTokenizerPath}`);
+        console.log(`⚠️ Misinfo Detector tokenizer found at ${fullTokenizerPath} but is not loadable (SentencePiece not supported) — using heuristics`);
       }
 
       this.isReady = true;

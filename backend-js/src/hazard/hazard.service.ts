@@ -1,14 +1,6 @@
 
-import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
-import { pipeline, env } from '@xenova/transformers';
-
-import * as path from 'path';
-
-// Configure transformers to use local cache
-// We point to the 'models/custom' folder in the root of the backend-js project
-env.localModelPath = path.resolve(process.cwd(), 'models/custom');
-env.allowLocalModels = true;
-env.useBrowserCache = false;
+import { Injectable, Logger } from '@nestjs/common';
+import { OnnxService } from '../services/onnx.service';
 
 export interface HazardResult {
   grade: 'SAFE' | 'SUSPICIOUS' | 'CRITICAL';
@@ -24,10 +16,10 @@ export interface HazardResult {
 }
 
 @Injectable()
-export class HazardService implements OnModuleInit {
+export class HazardService {
   private logger = new Logger(HazardService.name);
-  private classifier: any = null;
-  private isModelLoading = false;
+
+  constructor(private readonly onnxService: OnnxService) { }
 
   // KEYWORDS for Instant Heuristics (< 5ms)
   private readonly PANIC_WORDS = new Set([
@@ -43,45 +35,6 @@ export class HazardService implements OnModuleInit {
     'claim now', 'exclusive offer', 'bank details', 'ssn',
     'credit card', 'gift card', 'lottery', 'inheritance'
   ]);
-
-  async onModuleInit() {
-    this.logger.log('Initializing Hazard Prevention Core...');
-    // Lazy load the model in background to not block startup
-    this.loadModel();
-  }
-
-  private async loadModel() {
-    try {
-      if (this.isModelLoading) return;
-      this.isModelLoading = true;
-
-      const fs = require('fs');
-      const modelPath = path.join(env.localModelPath, 'threat_agent');
-
-      // Check if local model exists
-      if (!fs.existsSync(modelPath) || !fs.existsSync(path.join(modelPath, 'config.json'))) {
-        this.logger.debug('Neural Engines not found. Operating in Heuristic-Only Mode.');
-        this.logger.debug('To enable Deep Scan: Train and place models in models/custom/threat_agent/');
-        return;
-      }
-
-      this.logger.log(`Loading Neural Engines from: ${env.localModelPath}`);
-
-      // Using custom trained 'threat_agent' model
-      this.classifier = await pipeline('text-classification', 'threat_agent', {
-        quantized: false, // Loading the raw ONNX model we prepared
-        local_files_only: true // Prevent fallback to HuggingFace download
-      });
-
-      this.logger.log('✓ Neural Engines Online. Threat Agent Loaded.');
-    } catch (e) {
-      this.logger.error('Failed to load Neural Engines:', e.message);
-      this.logger.warn('Continuing with Heuristic-Only Mode.');
-      this.classifier = null;
-    } finally {
-      this.isModelLoading = false;
-    }
-  }
 
   /**
    * TIER 1: INSTANT SCAN (< 10ms)
@@ -154,8 +107,9 @@ export class HazardService implements OnModuleInit {
     const base = this.assessInstant(text);
     this.logger.debug(`Instant Analysis Result: ${JSON.stringify(base)}`);
 
-    if (!this.classifier) {
-      this.logger.warn('Deep Scan Skipped: Model not loaded yet.');
+    const threatSession = this.onnxService.threatSession;
+    if (!threatSession) {
+      this.logger.warn('Deep Scan Skipped: Threat Agent model not loaded.');
       return base;
     }
 
@@ -163,46 +117,40 @@ export class HazardService implements OnModuleInit {
       this.logger.debug(`Running Deep Scan on: "${text.substring(0, 50)}..."`);
 
       // TIMEOUT WRAPPER: Force return after 3000ms if model hangs
-      const timeoutPromise = new Promise((_, reject) =>
+      const timeoutPromise = new Promise<number>((_, reject) =>
         setTimeout(() => reject(new Error('Model Inference Timeout')), 3000)
       );
 
-      const inferencePromise = this.classifier(text);
+      // score = calibrated probability that text is a threat (0-1)
+      const score = await Promise.race([
+        this.onnxService.runInference(threatSession, text, 'threat'),
+        timeoutPromise,
+      ]);
 
-      const output: any = await Promise.race([inferencePromise, timeoutPromise]);
+      this.logger.debug(`Deep Model Threat Score: ${score}`);
 
-      this.logger.debug(`Deep Model Raw Output: ${JSON.stringify(output)}`);
+      const isThreat = score > 0.5;
 
-      const result = output[0];
-
-      // Refine logic based on Model Output
-      // Custom Threat Model: LABEL_1 = Toxic/Threat, LABEL_0 = Safe
-      if (result) {
-        const isThreat = result.label === 'LABEL_1';
-        const score = result.score;
-        this.logger.debug(`Model Verdict: ${result.label} (${score})`);
-
-        if (isThreat && score > 0.8) {
-          base.grade = 'CRITICAL';
-          base.summary = 'Neural Core detected high-confidence threat pattern.';
-          base.confidence = score;
-          base.psych_vector.fear = 90;
-          base.psych_vector.urgency = 90;
-          base.psych_vector.anger = 70;
-        } else if (isThreat && score > 0.5) {
-          base.grade = 'SUSPICIOUS';
-          base.summary = 'Neural Core detected potential threat signature.';
-          base.confidence = score;
-          base.psych_vector.fear += 40;
-          base.psych_vector.urgency += 30;
-        } else if (!isThreat && score > 0.9) {
-          // High confidence SAFE
-          if (base.grade !== 'SAFE') {
-            // Downgrade panic if model says it's super safe (e.g. false positive keywords)
-            base.grade = 'SAFE';
-            base.summary = 'Neural Core overrode initial heuristic alert (False Positive).';
-            base.confidence = score;
-          }
+      if (isThreat && score > 0.8) {
+        base.grade = 'CRITICAL';
+        base.summary = 'Neural Core detected high-confidence threat pattern.';
+        base.confidence = score;
+        base.psych_vector.fear = 90;
+        base.psych_vector.urgency = 90;
+        base.psych_vector.anger = 70;
+      } else if (isThreat && score > 0.5) {
+        base.grade = 'SUSPICIOUS';
+        base.summary = 'Neural Core detected potential threat signature.';
+        base.confidence = score;
+        base.psych_vector.fear += 40;
+        base.psych_vector.urgency += 30;
+      } else if (!isThreat && score < 0.1) {
+        // High confidence SAFE
+        if (base.grade !== 'SAFE') {
+          // Downgrade panic if model says it's super safe (e.g. false positive keywords)
+          base.grade = 'SAFE';
+          base.summary = 'Neural Core overrode initial heuristic alert (False Positive).';
+          base.confidence = 1 - score;
         }
       }
 

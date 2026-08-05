@@ -11,6 +11,8 @@ const OracleInterface = ({ onAction }) => {
   const [socket, setSocket] = useState(null);
   const [response, setResponse] = useState(null);
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const onActionRef = useRef(onAction);
+  onActionRef.current = onAction;
   const {
     transcript,
     listening,
@@ -18,7 +20,8 @@ const OracleInterface = ({ onAction }) => {
     browserSupportsSpeechRecognition
   } = useSpeechRecognition();
 
-  // Initialize Socket
+  // Initialize Socket once — reading onAction via ref avoids reconnecting
+  // the WebSocket whenever the parent passes a new inline callback.
   useEffect(() => {
     const newSocket = io(ORACLE_ENDPOINT);
     setSocket(newSocket);
@@ -31,13 +34,13 @@ const OracleInterface = ({ onAction }) => {
       console.log('Oracle Response:', data);
       setResponse(data);
       speak(data.text);
-      if (data.action && onAction) {
-        onAction(data.action, data.data);
+      if (data.action && onActionRef.current) {
+        onActionRef.current(data.action, data.data);
       }
     });
 
     return () => newSocket.close();
-  }, [onAction]);
+  }, []);
 
   // Handle Command Submission (auto-send on pause or keyword could be added, here we use effects)
   // For now, let's auto-send when listening stops

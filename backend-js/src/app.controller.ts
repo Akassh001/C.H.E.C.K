@@ -1,7 +1,7 @@
 import { Controller, Get, Query, Post, Body, Delete, Param } from '@nestjs/common';
 import { ThreatService } from './services/threat.service';
 import { ScanService } from './services/scan.service';
-import { SupabaseService } from './services/supabase.service';
+import { PostgresService } from './services/postgres.service';
 import { WorkerService } from './services/worker.service';
 import { ClassifierService } from './services/detectors/classifier.service';
 import { EmotionService } from './services/detectors/emotion.service';
@@ -14,13 +14,14 @@ import { AudioAnalysisService } from './services/audio-analysis.service';
 import { VideoAnalysisService } from './services/video-analysis.service';
 import { ScraperService } from './services/scraper.service';
 import { NetworkAnalyticsService } from './services/network-analytics.service';
+import { GeoThreatService } from './services/geo-threat.service';
 
 @Controller()
 export class AppController {
   constructor(
     private readonly threatService: ThreatService,
     private readonly scanService: ScanService,
-    private readonly supabase: SupabaseService,
+    private readonly db: PostgresService,
     private readonly workerService: WorkerService,
     private readonly classifierService: ClassifierService,
     private readonly emotionService: EmotionService,
@@ -31,13 +32,15 @@ export class AppController {
     private readonly videoAnalysisService: VideoAnalysisService,
     private readonly scraperService: ScraperService,
     private readonly networkAnalytics: NetworkAnalyticsService,
+    private readonly profilerService: ProfilerService,
+    private readonly geoThreatService: GeoThreatService,
   ) { }
 
   // ==================== ROOT & HEALTH ====================
 
   @Get()
   getHello(): string {
-    return 'C.H.E.C.K. Backend API 🛡️ | Powered by Supabase | Endpoints: /api/health, /api/scan, /api/stats, /api/recent';
+    return 'C.H.E.C.K. Backend API 🛡️ | Powered by PostgreSQL | Endpoints: /api/health, /api/scan, /api/stats, /api/recent';
   }
 
   @Get('/api/health')
@@ -45,8 +48,8 @@ export class AppController {
     return {
       status: 'ok',
       timestamp: new Date().toISOString(),
-      version: '3.0.0-supabase',
-      database: 'supabase'
+      version: '3.0.0-postgres',
+      database: 'postgres'
     };
   }
 
@@ -90,22 +93,22 @@ export class AppController {
 
   @Get('/api/stats')
   async getStats() {
-    return this.supabase.getStats();
+    return this.db.getStats();
   }
 
   @Get('/api/recent')
   async getRecent() {
-    return this.supabase.getRecentScans();
+    return this.db.getRecentScans();
   }
 
   @Get('/api/analytics/timeline')
   async getTimeline(@Query('hours') hours: string) {
-    return this.supabase.getTimeline(parseInt(hours) || 24);
+    return this.db.getTimeline(parseInt(hours) || 24);
   }
 
   @Get('/api/alerts')
   async getAlerts(@Query('limit') limit: string) {
-    return this.supabase.getAlerts(parseInt(limit) || 10);
+    return this.db.getAlerts(parseInt(limit) || 10);
   }
 
   @Get('/api/recent/filtered')
@@ -135,7 +138,7 @@ export class AppController {
 
   @Get('/api/analytics/source-breakdown')
   async getSourceBreakdown() {
-    return this.supabase.getSourceBreakdown();
+    return this.db.getSourceBreakdown();
   }
 
   @Get('/api/analytics/entity-network')
@@ -144,7 +147,7 @@ export class AppController {
     @Query('limit') limit: string,
     @Query('includeAnalytics') includeAnalytics: string,
   ) {
-    const networkData = await this.supabase.getEntityNetwork({
+    const networkData = await this.db.getEntityNetwork({
       minRisk: minRisk ? parseFloat(minRisk) : 0.5,
       limit: limit ? parseInt(limit) : 100,
       includeMetrics: includeAnalytics !== 'false'
@@ -208,7 +211,7 @@ export class AppController {
   async searchEntity(@Query('query') query: string) {
     if (!query) return { error: 'Query parameter required' };
 
-    const networkData = await this.supabase.getEntityNetwork({ limit: 200 });
+    const networkData = await this.db.getEntityNetwork({ limit: 200 });
 
     // Filter nodes matching query
     const matchingNodes = networkData.nodes.filter(node =>
@@ -243,7 +246,7 @@ export class AppController {
 
   @Get('/api/analytics/entity-details/:id')
   async getEntityDetails(@Param('id') id: string) {
-    const networkData = await this.supabase.getEntityNetwork({ limit: 200 });
+    const networkData = await this.db.getEntityNetwork({ limit: 200 });
 
     const node = networkData.nodes.find(n => n.id === id);
     if (!node) {
@@ -286,7 +289,7 @@ export class AppController {
       return { error: 'Both "from" and "to" parameters required' };
     }
 
-    const networkData = await this.supabase.getEntityNetwork({ limit: 200 });
+    const networkData = await this.db.getEntityNetwork({ limit: 200 });
 
     const path = this.networkAnalytics.findShortestPath(
       from,
@@ -329,7 +332,7 @@ export class AppController {
 
   @Get('/api/analytics/network-communities')
   async getNetworkCommunities() {
-    const networkData = await this.supabase.getEntityNetwork({ limit: 200 });
+    const networkData = await this.db.getEntityNetwork({ limit: 200 });
 
     if (networkData.nodes.length === 0) {
       return { communities: [], message: 'No network data available' };
@@ -361,20 +364,38 @@ export class AppController {
 
   @Post('/api/db/purge')
   async purgeDb() {
-    return this.supabase.purgeAll();
+    return this.db.purgeAll();
   }
 
   @Post('/api/db/backup')
   async backupDb() {
     return {
       status: 'info',
-      message: 'Supabase handles backups automatically. Check your Supabase dashboard.'
+      message: 'Local PostgreSQL has no automatic managed backups. Run `pg_dump check_db > backup.sql` to create one.'
     };
   }
 
   @Post('/api/feedback')
   async submitFeedback(@Body() body: { id: string; correct: boolean; correction: string }) {
-    return this.supabase.submitFeedback(body.id, body.correct, body.correction);
+    return this.db.submitFeedback(body.id, body.correct, body.correction);
+  }
+
+  // ==================== PROFILER / INTERROGATION ====================
+
+  @Post('/api/profiler/interrogate')
+  async interrogate(@Body() body: {
+    persona: string;
+    riskScore: number;
+    history: { sender: 'agent' | 'suspect'; text: string }[];
+    message: string;
+  }) {
+    const reply = await this.profilerService.interrogate(
+      body.persona,
+      body.riskScore,
+      body.history || [],
+      body.message,
+    );
+    return { reply };
   }
 
   // ==================== CHANNELS ENDPOINTS ====================
@@ -397,14 +418,11 @@ export class AppController {
   // ==================== GEO/MAP ENDPOINTS ====================
 
   @Get('/api/geo')
-  getGeoData() {
-    return [
-      { source: [-77.0369, 38.9072], target: [37.6173, 55.7558], ip: '185.212.47.102', threat: 'DDoS' },
-      { source: [-77.0369, 38.9072], target: [116.4074, 39.9042], ip: '42.120.158.67', threat: 'Brute Force' },
-      { source: [-77.0369, 38.9072], target: [2.3522, 48.8566], ip: '91.134.248.192', threat: 'SQL Injection' },
-      { source: [-77.0369, 38.9072], target: [-43.1729, -22.9068], ip: '177.54.138.12', threat: 'Phishing' },
-      { source: [-77.0369, 38.9072], target: [139.6917, 35.6895], ip: '210.140.73.183', threat: 'Malware' },
-    ];
+  async getGeoData() {
+    // Real IPs extracted from real scanned message content, geolocated live.
+    // Returns [] when no scan has ever contained a public IP — no fabricated
+    // markers are ever produced.
+    return this.geoThreatService.getGeoThreats();
   }
 
   // ==================== DETECTOR ENDPOINTS ====================

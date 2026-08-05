@@ -20,6 +20,7 @@ torch.onnx.export(
         'attention_mask': {0: 'batch', 1: 'seq'},
         'logits': {0: 'batch'}
     },
-    opset_version=14
+    opset_version=14,
+    dynamo=False
 )
 print("✅ Done! ONNX exported to onnx_models/threat_agent.onnx")

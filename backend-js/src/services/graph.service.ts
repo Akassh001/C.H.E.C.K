@@ -1,13 +1,13 @@
 import { Injectable } from '@nestjs/common';
-import { SupabaseService } from './supabase.service';
+import { PostgresService } from './postgres.service';
 
 @Injectable()
 export class GraphService {
-  constructor(private supabase: SupabaseService) { }
+  constructor(private db: PostgresService) { }
 
   async buildGraph() {
     // Fetch recent scans with message data
-    const scans = await this.supabase.getRecentScans(50);
+    const scans = await this.db.getRecentScans(50);
 
     const nodes: any[] = [];
     const links: any[] = [];

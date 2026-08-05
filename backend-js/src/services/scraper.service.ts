@@ -83,7 +83,7 @@ export class ScraperService {
           model: 'Scraper-Bot-v1'
         };
 
-        // Save to DB (ScanService handles deduplication via SupabaseService logic if implemented, or we rely on unique message content)
+        // Save to DB (ScanService handles deduplication via PostgresService logic if implemented, or we rely on unique message content)
         await this.scanService.saveScan(threat.source, threat.message, analysis);
       } catch (e) {
         this.logger.warn(`Failed to save threat to live feed: ${e.message}`);

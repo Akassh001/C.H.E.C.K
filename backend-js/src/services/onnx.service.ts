@@ -2,13 +2,10 @@ import { Injectable, OnModuleInit, Logger } from '@nestjs/common';
 import * as ort from 'onnxruntime-node';
 import * as path from 'path';
 import * as fs from 'fs';
-import * as url from 'url';
+import { WordPieceTokenizer } from './wordpiece-tokenizer';
 
 // Model directory — configurable via env var, falls back to project-relative path
 const MODEL_DIR = process.env.ONNX_MODEL_DIR || path.resolve(process.cwd(), '..', 'onnx_models');
-
-// Dynamic import for @xenova/transformers (ESM module)
-let AutoTokenizer: any = null;
 
 @Injectable()
 export class OnnxService implements OnModuleInit {
@@ -23,10 +20,11 @@ export class OnnxService implements OnModuleInit {
   public aiClassIndex = 1;     // Default: class 1 = AI generated
   public isCalibrated = false;
 
-  // HuggingFace-compatible tokenizer for maximum accuracy
-  private tokenizer: any = null;
+  // Standalone WordPiece tokenizer — deliberately NOT @xenova/transformers.
+  // Importing that package anywhere in this process corrupts onnxruntime-node's
+  // global execution environment and crashes on the first real session.run().
+  private tokenizer: WordPieceTokenizer | null = null;
 
-  // Fallback vocab for basic tokenization
   public vocab: Map<string, number> = new Map();
 
   async onModuleInit() {
@@ -39,41 +37,17 @@ export class OnnxService implements OnModuleInit {
     }
 
     try {
-      // Try to load HuggingFace tokenizer for maximum accuracy
       this.logger.log('📖 Loading Tokenizer...');
-      try {
-        // @ts-ignore
-        const transformers = await import('@xenova/transformers');
-
-        // Configure for local loading
-        transformers.env.allowLocalModels = true;
-        transformers.env.useBrowserCache = false;
-
-        // POINT TO THE *PARENT* DIRECTORY OF THE TOKENIZER
-        // This is d:/ccp-phase-1/onnx_models
-        transformers.env.localModelPath = MODEL_DIR;
-
-        AutoTokenizer = transformers.AutoTokenizer;
-
-        this.logger.log(`📂 Model Base Path: ${transformers.env.localModelPath}`);
-
-        // Load by FOLDER NAME inside the base path
-        this.tokenizer = await AutoTokenizer.from_pretrained('threat_agent_tokenizer', {
-          local_files_only: true
+      const vocabPath = path.join(MODEL_DIR, 'threat_agent_tokenizer', 'vocab.txt');
+      if (fs.existsSync(vocabPath)) {
+        this.tokenizer = new WordPieceTokenizer(vocabPath);
+        const vocabContent = fs.readFileSync(vocabPath, 'utf-8');
+        vocabContent.split('\n').forEach((token, idx) => {
+          this.vocab.set(token.trim(), idx);
         });
-        this.logger.log('✅ HuggingFace Tokenizer loaded');
-      } catch (e) {
-        this.logger.warn(`HuggingFace tokenizer unavailable: ${e.message}. Using fallback vocab.`);
-
-        // Load fallback vocab
-        const vocabPath = path.join(MODEL_DIR, 'threat_agent_tokenizer', 'vocab.txt');
-        if (fs.existsSync(vocabPath)) {
-          const vocabContent = fs.readFileSync(vocabPath, 'utf-8');
-          vocabContent.split('\n').forEach((token, idx) => {
-            this.vocab.set(token.trim(), idx);
-          });
-          this.logger.log(`✅ Fallback vocab loaded: ${this.vocab.size} tokens`);
-        }
+        this.logger.log(`✅ WordPiece tokenizer loaded: ${this.tokenizer.vocabSize} tokens`);
+      } else {
+        this.logger.warn(`Tokenizer vocab not found at: ${vocabPath}`);
       }
 
       // Load ONNX models
@@ -83,21 +57,31 @@ export class OnnxService implements OnModuleInit {
       if (fs.existsSync(threatPath)) {
         this.threatSession = await ort.InferenceSession.create(threatPath);
         this.logger.log('✅ Threat Agent Ready');
+      } else {
+        this.logger.warn(`⚠️ Threat Agent model not found at: ${threatPath}, using heuristics`);
       }
 
       const factPath = path.join(MODEL_DIR, 'fact_agent.onnx');
       if (fs.existsSync(factPath)) {
         this.factSession = await ort.InferenceSession.create(factPath);
         this.logger.log('✅ Fact Agent Ready');
+      } else {
+        this.logger.warn(`⚠️ Fact Agent model not found at: ${factPath}, using heuristics`);
       }
 
       const aiPath = path.join(MODEL_DIR, 'ai_agent.onnx');
       if (fs.existsSync(aiPath)) {
         this.aiSession = await ort.InferenceSession.create(aiPath);
         this.logger.log('✅ AI Agent Ready');
+      } else {
+        this.logger.warn(`⚠️ AI Agent model not found at: ${aiPath}, using heuristics`);
       }
 
-      this.logger.log('🚀 All Neural Networks Loaded Successfully!');
+      if (this.threatSession && this.factSession && this.aiSession) {
+        this.logger.log('🚀 All Neural Networks Loaded Successfully!');
+      } else {
+        this.logger.warn('⚠️ Some neural networks are missing — ThreatService will use heuristic fallback for those.');
+      }
 
       // Calibrate models to determine correct class indices
       await this.calibrateModels();
@@ -193,103 +177,11 @@ export class OnnxService implements OnModuleInit {
     return { prob0: exp0 / sumExp, prob1: exp1 / sumExp };
   }
 
-  // Tokenize using HuggingFace tokenizer (or fallback)
   async tokenizeText(text: string, maxLength: number = 128): Promise<{ inputIds: BigInt64Array; attentionMask: BigInt64Array }> {
-
-    // Use HuggingFace tokenizer if available (maximum accuracy)
-    if (this.tokenizer) {
-      const encoded = await this.tokenizer(text, {
-        padding: 'max_length',
-        truncation: true,
-        max_length: maxLength,
-        return_tensors: false
-      });
-
-      // Tokenizer debug output removed — was spamming logs on every request
-
-      // Handle if it returns a Tensor object
-      const rawIds = encoded.input_ids.data || encoded.input_ids;
-      const rawMask = encoded.attention_mask.data || encoded.attention_mask;
-
-      const inputIds = new BigInt64Array(maxLength);
-      const attentionMask = new BigInt64Array(maxLength);
-
-
-
-      const processToken = (val: any): bigint => {
-        if (val === undefined || val === null) return BigInt(0);
-        if (typeof val === 'bigint') return val;
-        if (typeof val === 'number') return BigInt(val);
-        if (typeof val === 'string') return BigInt(val);
-        // If it's an object with 'data' (Tensor scalar)
-        if (typeof val === 'object' && val.data) return BigInt(Number(val.data));
-        // If it's a wrapper object like [Number: 101]
-        try { return BigInt(Number(val)); } catch (e) { return BigInt(0); }
-      };
-
-      for (let i = 0; i < maxLength; i++) {
-        // Safe access
-        const idVal = rawIds[i];
-        const maskVal = rawMask[i];
-
-        inputIds[i] = processToken(idVal);
-        attentionMask[i] = processToken(maskVal);
-      }
-
-      return { inputIds, attentionMask };
+    if (!this.tokenizer) {
+      throw new Error('Tokenizer not loaded — cannot tokenize text');
     }
-
-    // Fallback: Basic BERT tokenization
-    return this.tokenizeFallback(text, maxLength);
-  }
-
-  // Fallback tokenization
-  private tokenizeFallback(text: string, maxLength: number = 128): { inputIds: BigInt64Array; attentionMask: BigInt64Array } {
-    const tokens: number[] = [];
-    const CLS = this.vocab.get('[CLS]') || 101;
-    const SEP = this.vocab.get('[SEP]') || 102;
-    const UNK = this.vocab.get('[UNK]') || 100;
-    const PAD = this.vocab.get('[PAD]') || 0;
-
-    tokens.push(CLS);
-
-    const words = text.toLowerCase().replace(/[^\w\s]/g, ' ').split(/\s+/).filter(w => w);
-
-    for (const word of words) {
-      if (tokens.length >= maxLength - 1) break;
-
-      if (this.vocab.has(word)) {
-        tokens.push(this.vocab.get(word)!);
-      } else {
-        let found = false;
-        for (let i = word.length; i > 0; i--) {
-          const subword = word.substring(0, i);
-          if (this.vocab.has(subword)) {
-            tokens.push(this.vocab.get(subword)!);
-            found = true;
-            break;
-          }
-        }
-        if (!found) tokens.push(UNK);
-      }
-    }
-
-    tokens.push(SEP);
-
-    const inputIds = new BigInt64Array(maxLength);
-    const attentionMask = new BigInt64Array(maxLength);
-
-    for (let i = 0; i < maxLength; i++) {
-      if (i < tokens.length) {
-        inputIds[i] = BigInt(tokens[i]);
-        attentionMask[i] = BigInt(1);
-      } else {
-        inputIds[i] = BigInt(PAD);
-        attentionMask[i] = BigInt(0);
-      }
-    }
-
-    return { inputIds, attentionMask };
+    return this.tokenizer.encode(text, maxLength);
   }
 
   // Run inference with calibrated class index

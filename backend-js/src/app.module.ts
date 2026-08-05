@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { ChannelsController } from './controllers/channels.controller';
-import { OnnxService } from './services/onnx.service';
+import { OnnxModule } from './services/onnx.module';
 import { ThreatService } from './services/threat.service';
 import { ScanService } from './services/scan.service';
 import { ChannelsService } from './services/channels.service';
@@ -17,12 +17,14 @@ import { StylometryService } from './services/detectors/stylometry.service';
 import { ConfigService as AppConfigService } from './services/config.service';
 import { GraphService } from './services/graph.service';
 import { GraphController } from './controllers/graph.controller';
-import { SupabaseService } from './services/supabase.service';
+import { PostgresModule } from './services/postgres.module';
+import { AuthModule } from './auth/auth.module';
 import { WorkerService } from './services/worker.service';
 import { ImageAnalysisService } from './services/image-analysis.service';
 import { AudioAnalysisService } from './services/audio-analysis.service';
 import { VideoAnalysisService } from './services/video-analysis.service';
 import { NetworkAnalyticsService } from './services/network-analytics.service';
+import { GeoThreatService } from './services/geo-threat.service';
 import { OracleModule } from './oracle/oracle.module';
 import { HazardModule } from './hazard/hazard.module';
 import { ScraperService } from './services/scraper.service';
@@ -45,7 +47,7 @@ import * as path from 'path';
 dotenv.config({ path: path.resolve(process.cwd(), '.env') });
 
 @Module({
-  imports: [OracleModule, HazardModule],
+  imports: [OracleModule, HazardModule, OnnxModule, PostgresModule, AuthModule],
   controllers: [
     AppController,
     ChannelsController,
@@ -56,11 +58,7 @@ dotenv.config({ path: path.resolve(process.cwd(), '.env') });
     NemesisController,
   ],
   providers: [
-    // Supabase - Primary Database
-    SupabaseService,
-
     // Core Services
-    OnnxService,
     ThreatService,
     ScanService,
     ChannelsService,
@@ -86,6 +84,7 @@ dotenv.config({ path: path.resolve(process.cwd(), '.env') });
     ChronosService,
     ShadowIdService,
     NetworkAnalyticsService,
+    GeoThreatService,
     ReportService,
     GenomeService,
 

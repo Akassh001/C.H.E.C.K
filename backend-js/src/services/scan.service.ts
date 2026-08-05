@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { SupabaseService } from './supabase.service';
+import { PostgresService } from './postgres.service';
 import { ProsecutorService } from './detectors/prosecutor.service';
 import { JudgeService } from './detectors/judge.service';
 import { ConfigService } from './config.service';
@@ -7,7 +7,7 @@ import { ConfigService } from './config.service';
 @Injectable()
 export class ScanService {
   constructor(
-    private supabase: SupabaseService,
+    private db: PostgresService,
     private prosecutorService: ProsecutorService,
     private judgeService: JudgeService,
     private configService: ConfigService,
@@ -17,7 +17,7 @@ export class ScanService {
     const config = this.configService.getConfig();
 
     // Save message first
-    const savedMsg = await this.supabase.saveMessage(channel, content, sourceType);
+    const savedMsg = await this.db.saveMessage(channel, content, sourceType);
 
     // Apply Sensitivity to Threat Thresholds
     const modifier = 0.8 - (config.sensitivity || 0.8);
@@ -46,8 +46,8 @@ export class ScanService {
       model: analysis.model || 'NEXUS-9',
     };
 
-    // Save scan to Supabase
-    const savedScan = await this.supabase.saveScan(savedMsg.id, fullAnalysis);
+    // Save scan to Postgres
+    const savedScan = await this.db.saveScan(savedMsg.id, fullAnalysis);
 
     // console.log(`📊 Saved: ${channel} | Risk: ${analysis.risk_score} | ${verdict}`);
 
@@ -58,15 +58,15 @@ export class ScanService {
   }
 
   async getRecentScans() {
-    return this.supabase.getRecentScans(50);
+    return this.db.getRecentScans(50);
   }
 
   async getTopology() {
     // 1. Get all active channels (Nodes)
-    const channels = await this.supabase.getChannels();
+    const channels = await this.db.getChannels();
 
     // 2. Get recent critical threats (Edges/Vectors)
-    const threats = await this.supabase.getRecentScans(100);
+    const threats = await this.db.getRecentScans(100);
     const criticalThreats = threats.filter(t => t.risk_score > 0.7);
 
     // 3. Construct Graph Data
@@ -102,7 +102,7 @@ export class ScanService {
 
   async getThreatPrediction() {
     // Simply fetch timeline and apply simple linear projection for now
-    const timeline = await this.supabase.getTimeline(24);
+    const timeline = await this.db.getTimeline(24);
     if (timeline.length < 2) return [];
 
     const lastPoint = timeline[timeline.length - 1];
@@ -131,37 +131,36 @@ export class ScanService {
   }
 
   async getStats() {
-    return this.supabase.getStats();
+    return this.db.getStats();
   }
 
   async getTimeline(hours: number = 24) {
-    return this.supabase.getTimeline(hours);
+    return this.db.getTimeline(hours);
   }
 
   async getAlerts(limit: number = 10) {
-    return this.supabase.getAlerts(limit);
+    return this.db.getAlerts(limit);
   }
 
   async getFilteredRecent(filters: { risk?: string; channel?: string; hours?: number; limit?: number }) {
     // For now, use the basic recent scans - filtering can be enhanced later
-    return this.supabase.getRecentScans(filters.limit || 50);
+    return this.db.getRecentScans(filters.limit || 50);
   }
 
   // ==================== ADMIN UTILITIES ====================
 
   async purgeAll() {
-    return this.supabase.purgeAll();
+    return this.db.purgeAll();
   }
 
   async backupDb() {
-    // Supabase handles backups automatically
     return {
       status: 'info',
-      message: 'Supabase automatically backs up your data. Access backups in your Supabase dashboard.'
+      message: 'Local PostgreSQL has no automatic managed backups. Run `pg_dump check_db > backup.sql` to create one.'
     };
   }
 
   async submitFeedback(id: string, correct: boolean, correction: string) {
-    return this.supabase.submitFeedback(id, correct, correction);
+    return this.db.submitFeedback(id, correct, correction);
   }
 }

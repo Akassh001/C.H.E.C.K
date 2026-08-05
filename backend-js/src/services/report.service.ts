@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { SupabaseService } from './supabase.service';
+import { PostgresService } from './postgres.service';
 import { ShadowIdService } from './shadow-id.service';
 import { ChronosService } from './chronos.service';
 import { NetworkAnalyticsService } from './network-analytics.service';
@@ -105,7 +105,7 @@ export class ReportService {
   private readonly logger = new Logger(ReportService.name);
 
   constructor(
-    private readonly supabase: SupabaseService,
+    private readonly db: PostgresService,
     private readonly shadowId: ShadowIdService,
     private readonly chronos: ChronosService,
     private readonly networkAnalytics: NetworkAnalyticsService,
@@ -126,11 +126,11 @@ export class ReportService {
       timeline,
       alerts,
     ] = await Promise.all([
-      this.supabase.getStats().catch(() => null),
-      this.supabase.getRecentScans(200).catch(() => []),
-      this.supabase.getSourceBreakdown().catch(() => []),
-      this.supabase.getTimeline(hours).catch(() => []),
-      this.supabase.getAlerts(50).catch(() => []),
+      this.db.getStats().catch(() => null),
+      this.db.getRecentScans(200).catch(() => []),
+      this.db.getSourceBreakdown().catch(() => []),
+      this.db.getTimeline(hours).catch(() => []),
+      this.db.getAlerts(50).catch(() => []),
     ]);
 
     // Fetch advanced features (may fail gracefully)
@@ -140,7 +140,7 @@ export class ReportService {
       temporalPulse,
     ] = await Promise.all([
       this.chronos.getNarrativeThreads(hours).catch(() => []),
-      this.supabase.getEntityNetwork({ limit: 100, includeMetrics: true }).catch(() => ({ nodes: [], links: [] })),
+      this.db.getEntityNetwork({ limit: 100, includeMetrics: true }).catch(() => ({ nodes: [], links: [] })),
       this.chronos.getTemporalPulse().catch(() => null),
     ]);
 

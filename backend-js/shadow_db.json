@@ -292,5 +292,19 @@
     "tags": [
       "Violence/Hate"
     ]
+  },
+  {
+    "id": "THREAT-A99EE34D",
+    "hash": "42d974e6fb5291ce7272672c30e86c55ae48daccb8195a17eb6a7899586f1c23",
+    "text_snippet": "URGENT: Your bank account will be suspended, click here to verify immediately",
+    "first_seen": "2026-08-04T08:29:32.593Z",
+    "last_seen": "2026-08-04T08:29:32.593Z",
+    "count": 1,
+    "source_channels": [
+      "unknown"
+    ],
+    "tags": [
+      "Safe"
+    ]
   }
 ]
